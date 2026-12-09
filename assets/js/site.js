@@ -14,7 +14,7 @@ tick(); setInterval(tick,15000);
 const top=$('.top');
 function onScroll(){
   if(!top) return;
-  const hero=$('.hero,.fhero'); const h=hero?hero.offsetHeight-70:80;
+  const hero=$('.hero,.fhero'); const h=hero?hero.offsetHeight-140:80;
   top.classList.toggle('solid',scrollY>h||document.body.dataset.solid==='1');
   const darkSec=$$('[data-dark]').some(s=>{const r=s.getBoundingClientRect();return r.top<40&&r.bottom>40});
   top.classList.toggle('ondk',darkSec);
@@ -50,7 +50,7 @@ $$('.grid-fx').forEach(g=>{
 /* ---- liste de valeurs (ref 2) ---- */
 $$('.vlist').forEach(l=>{
   const items=$$('li',l); let i=items.findIndex(x=>x.classList.contains('on')); if(i<0)i=0;
-  const set=k=>{items.forEach((x,j)=>x.classList.toggle('on',j===k)); const ph=$('[data-field]',l.closest('section')); if(ph&&ph._field) ph._field.setMode(items[k].dataset.mode)};
+  const set=k=>{items.forEach((x,j)=>x.classList.toggle('on',j===k)); const c=$('.vcount',l.closest('section')); if(c) c.textContent=String(k+1).padStart(2,'0')};
   items.forEach((x,k)=>x.addEventListener('mouseenter',()=>{i=k;set(k)}));
   set(i);
   let auto=setInterval(()=>{i=(i+1)%items.length;set(i)},4200);
@@ -131,8 +131,20 @@ const SHAPES={
       if(i%13==0)for(let k=1;k<12;k++){const f=k/12;p.push([Math.cos(a)*.3*(1-2*f),y,Math.sin(a)*.3*(1-2*f)])}}
     return p}
 };
-const SIZE={bank:.72,health:.68,engineering:.85,space:.95,build:.85};
-const DYN={energy:1,sports:1,space:1,mobility:1,health:1};
+SHAPES.neural=function(t){const p=[];const L=[5,8,10,8,5,3],G=[];
+  L.forEach((n,li)=>{const x=(li/(L.length-1))*2-1,row=[];for(let i=0;i<n;i++){for(let j=0;j<(li%5==0?1:2);j++){const y=(i/(n-1||1))*1.4-.7,z=(j-.5)*.5*(li%5==0?0:1);row.push([x*1.1,y,z])}}G.push(row)});
+  G.forEach(row=>row.forEach(([x,y,z])=>{for(let k=0;k<26;k++){const u=k/26*TAU;p.push([x+Math.cos(u)*.035,y+Math.sin(u)*.035,z])}}));
+  for(let li=0;li<G.length-1;li++)G[li].forEach((a,ai)=>G[li+1].forEach((b,bi)=>{if((ai*7+bi*3+li)%3)return;const n=22;
+    for(let k=2;k<n-1;k+=2){const f=k/n;p.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f])}
+    const ph=((t*.6+ai*.13+bi*.07+li*.21)%1);for(let q=0;q<3;q++){const f=Math.min(1,ph+q*.012);p.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f+.005,a[2]+(b[2]-a[2])*f])}}));
+  return p};
+SHAPES.oracle=function(t){const base=SHAPES._ast||(SHAPES._ast=SHAPES.asterisk());const p=[];const br=1+Math.sin(t*1.2)*.04;
+  for(const [x,y,z] of base)p.push([x*br*1.25,y*br*1.25,z*br*1.25]);
+  const n=900,R=.95+Math.sin(t*.8)*.03;for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,rr=Math.sqrt(1-y*y),a=i*2.39996+t*.15;if(i%3)continue;p.push([Math.cos(a)*rr*R,y*R,Math.sin(a)*rr*R])}
+  for(let k=0;k<3;k++){const Ro=1.2+k*.18,tl=.5+k*.7;for(let i=0;i<220;i++){const u=i/220*TAU+t*(.2+k*.1);if(i%2)continue;p.push([Math.cos(u)*Ro,Math.sin(u)*Ro*Math.sin(tl),Math.sin(u)*Ro*Math.cos(tl)])}}
+  return p};
+const SIZE={neural:.5,oracle:.8,bank:.72,health:.68,engineering:.85,space:.95,build:.85};
+const DYN={neural:1,oracle:1,energy:1,sports:1,space:1,mobility:1,health:1};
 
 function Field(cv,mode){
   const ctx=cv.getContext('2d');let W,H,dpr,pts=null,m=mode,ang=0,last=0;
@@ -142,6 +154,13 @@ function Field(cv,mode){
   function size(){dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr}
   size();addEventListener('resize',size);
   this.setMode=k=>{if(k&&SHAPES[k]){m=k;pts=null}};
+  // souris : les points fuient le curseur, avec une onde qui se propage
+  const host=cv.parentElement; let mx=-1e4,my=-1e4,inf=0,tgt=0,vx=0,vy=0,lx=0,ly=0;const waves=[];
+  host.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();const nx=e.clientX-r.left,ny=e.clientY-r.top;
+    vx=nx-lx;vy=ny-ly;lx=nx;ly=ny;mx=nx;my=ny;tgt=1;
+    if(Math.hypot(vx,vy)>40&&waves.length<3)waves.push({x:nx,y:ny,t0:performance.now()})});
+  host.addEventListener('pointerleave',()=>{tgt=0});
+  host.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();waves.push({x:e.clientX-r.left,y:e.clientY-r.top,t0:performance.now(),big:1})});
   function frame(ts){
     const t=ts/1000;ang+=.0028;
     if(!pts||DYN[m])pts=SHAPES[m](t);
@@ -154,12 +173,24 @@ function Field(cv,mode){
       const key=(px+2048)*8192+(py+2048);const dpt=(1-Z2)/2;
       const o=occ.get(key); if(o===undefined||dpt>o) occ.set(key,dpt);
     }
+    inf+=(tgt-inf)*.08;const R=Math.max(46,Math.min(W,H)*.075),now=performance.now();
+    for(let i=waves.length-1;i>=0;i--){if(now-waves[i].t0>(waves[i].big?1800:1100))waves.splice(i,1)}
+    const field=new Map();
     for(const [key,dpt] of occ){
+      let px=Math.floor(key/8192)-2048,py=key%8192-2048;let X=px*cell,Y=py*cell,heat=0;
+      if(inf>.01){const dx=X-mx,dy=Y-my,d=Math.hypot(dx,dy);
+        if(d<R){const k=(1-d/R);const f=k*k*R*.6*inf;X+=dx/(d||1)*f+vx*k*.35*inf;Y+=dy/(d||1)*f+vy*k*.35*inf;heat=k*inf}}
+      for(const w of waves){const age=(now-w.t0)/1000,rad=age*(w.big?220:150),dx=X-w.x,dy=Y-w.y,d=Math.hypot(dx,dy),band=Math.abs(d-rad);
+        if(band<18&&d<(w.big?260:140)){const k=(1-band/18)*(1-age/(w.big?1.8:1.1));X+=dx/(d||1)*k*8;Y+=dy/(d||1)*k*8;heat=Math.max(heat,k*.8)}}
+      field.set(key,[X,Y,dpt,heat]);
+    }
+    vx*=.9;vy*=.9;
+    for(const [key,[X,Y,dpt,heat]] of field){
       const px=Math.floor(key/8192)-2048,py=key%8192-2048;
       const a=Math.max(.28,Math.min(1,.25+dpt*.9));
-      const hot=((px*7+py*13)%23===0)||(dpt>.86&&(px+py)%5===0);
+      const hot=heat>.35||((px*7+py*13)%23===0)||(dpt>.86&&(px+py)%5===0);
       ctx.fillStyle=hot?`rgba(255,109,5,${a})`:(light?`rgba(18,18,18,${a*.8})`:`rgba(255,255,255,${a*.85})`);
-      const s=cell*(dpt>.55?.78:.58);ctx.fillRect(px*cell-s/2,py*cell-s/2,s,s);
+      const s=cell*(dpt>.55?.78:.58)*(1+heat*.6);ctx.fillRect(X-s/2,Y-s/2,s,s);
     }
     requestAnimationFrame(frame);
   }
