@@ -101,8 +101,8 @@ F = [
   nums=[("400", "M", "foyers raccordés"), ("100", "%", "renouvelable"), ("−31", "%", "pertes réseau"), ("12", "", "réacteurs suivis")],
   quote=("La meilleure centrale est celle qu'on n'a pas besoin de construire.", "Anthropic Energy")),
  dict(k="sports", model="Claude Lagos 4.1", name="Sports", field="sports",
-  short="Un entraîneur qui connaît votre corps mieux qu'un chronomètre, et qui sait quand vous dire de ralentir.",
-  h1=("Aller plus loin,", "sans se blesser."),
+  short="Claude Lagos suit chaque geste et chaque match, pour que le corps tienne aussi longtemps que l'envie.",
+  h1=("Chaque effort", "mieux compris."),
   lead="Anthropic Sports accompagne les athlètes, des clubs amateurs aux Jeux, avec une préparation qui s'adapte chaque jour.",
   svc=[("Coach personnel", "Un plan d'entraînement qui se réécrit après chaque séance, selon la fatigue et le sommeil."),
        ("Biomécanique", "Analyse du geste image par image pour prévenir les blessures."),
@@ -156,19 +156,21 @@ F = [
 ]
 for i, f in enumerate(F): f["n"] = f"{i+1:03d}"
 
-def head(title, depth, solid=False):
+def head(title, depth, solid=False, css=()):
     p = "../" * depth
     return f"""<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="Concept fictif d'exercice scolaire : le groupe Anthropic imaginé en 2051. Non affilié à Anthropic.">
 <script>try{{var n=performance.getEntriesByType("navigation")[0];if(sessionStorage.getItem("tz-pt")||(n&&n.type==="back_forward"))document.documentElement.classList.add("pt-cover")}}catch(e){{}}</script>
-<link rel="icon" type="image/svg+xml" href="{p}assets/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="{p}assets/favicon-32.png"><link rel="apple-touch-icon" href="{p}assets/apple-touch-icon.png"><meta name="theme-color" content="#F1EFEC"><link rel="stylesheet" href="{p}assets/css/site.css"></head><body{' data-solid="1"' if solid else ''}>"""
+<link rel="icon" type="image/svg+xml" href="{p}assets/favicon.svg?v=2"><link rel="icon" type="image/png" sizes="32x32" href="{p}assets/favicon-32.png?v=2"><link rel="shortcut icon" href="{p}assets/favicon.ico?v=2"><link rel="apple-touch-icon" href="{p}assets/apple-touch-icon.png?v=2"><meta name="theme-color" content="#F1EFEC"><link rel="stylesheet" href="{p}assets/css/site.css"><link rel="stylesheet" href="{p}assets/css/chat.css">{"".join(f'<link rel="stylesheet" href="{p}assets/css/{c}.css">' for c in css)}</head><body{' data-solid="1"' if solid else ''}>"""
 
-def topbar(depth, dark=True):
+def topbar(depth, dark=True, nav_pages=None, cur=None):
     p = "../" * depth
     nav = [("Filiales", "filiales"), ("Modèles", "modeles"), ("Valeurs", "valeurs"), ("Histoire", "histoire")]
     links = "".join(f'<a href="{p}index.html#{h}" data-spy="{h}"><span class="n">0{i+1}</span><span class="t"><b>{t}</b><b aria-hidden="true">{t}</b></span></a>' for i, (t, h) in enumerate(nav))
+    if nav_pages:  # pages d'une même filiale (Sports) : liens vers ses pages, pas vers les sections de l'accueil
+        links = "".join(f'<a href="{h}"{" class=\"here\"" if k == cur else ""}><span class="n">0{i+1}</span><span class="t"><b>{t}</b><b aria-hidden="true">{t}</b></span></a>' for i, (t, h, k) in enumerate(nav_pages))
     return f"""
 <header class="top {'on-dark' if dark else ''}">
   <nav class="hnav" aria-label="Navigation principale">{links}</nav>
@@ -177,7 +179,7 @@ def topbar(depth, dark=True):
 </header>
 """
 
-def footer(depth):
+def footer(depth, js=()):
     p = "../" * depth
     return f"""
 <footer data-dark>
@@ -191,7 +193,21 @@ def footer(depth):
   <a class="big" href="{p}index.html">{logo()}</a>
   <div class="legal"><span>© 2051 Anthropic Group · Paris · San Francisco · Lagos · Séoul · <span class="pw">site généré et maintenu avec Claude Oracle 6.2</span></span><span class="fict">Concept fictif réalisé pour un exercice scolaire · non affilié à Anthropic</span></div>
 </footer>
-<script src="{p}assets/js/lenis.min.js"></script><script src="{p}assets/js/smoothscroll.js"></script><script src="{p}assets/js/site.js"></script></body></html>"""
+<script src="{p}assets/js/lenis.min.js"></script><script src="{p}assets/js/smoothscroll.js"></script><script src="{p}assets/js/site.js"></script><script src="{p}assets/js/chat.js"></script>{"".join(f'<script src="{p}assets/js/{j}.js"></script>' for j in js)}</body></html>"""
+
+SPORTS_NAV = [("Sports", "sports.html", "sports"), ("Football", "football.html", "football"), ("Espace personnel", "sports-espace.html", "espace")]
+
+def sports_frag(name):
+    return open(os.path.join(ROOT, "_generateur", "sports", name + ".html"), encoding="utf-8").read().replace("@@STAR@@", star("ls"))
+
+def subnav(cur, first=False):
+    """Sous-navigation propre à la filiale Sports (le header principal reste celui de l'accueil)."""
+    a = "".join(f'<a href="{h}"{" class=\"here\"" if k == cur else ""}><i>0{i+1}</i>{t}</a>' for i, (t, h, k) in enumerate(SPORTS_NAV))
+    return f'<nav class="subnav{" first" if first else ""}" aria-label="Navigation Sports"><span class="cap">/ Anthropic Sports</span><div>{a}</div></nav>\n'
+
+def sports_page(name, title, cur, solid=True):
+    """Pages développées de la filiale Sports (football, match, espace personnel) : contenu repris de l'ancienne version, habillage V3."""
+    return head(title, 1, solid=solid, css=("sports",)) + topbar(1) + "\n" + subnav(cur, True) + sports_frag(name) + footer(1, js=("sports",))
 
 def imgof(f):
     for ext in ("jpg", "jpeg", "png", "webp"):
@@ -213,7 +229,7 @@ def index():
     vl = "".join(f'<li tabindex="0"><span class="vn cap">0{i+1}</span><div><h4>{t}</h4><p>{d}</p></div></li>' for i, (t, d) in enumerate(vals))
     return head("Anthropic · 2051", 0) + topbar(0) + f"""
 <section class="hero" data-dark>
-  <img src="assets/img/villa.jpg" alt="Villa en verre posée sur une colline au coucher du soleil">
+  <img src="assets/img/group.jpg" alt="Arche de pierre sur des collines au coucher du soleil">
   <div class="grid-fx" data-cols="8" data-n="3" data-fixed="20,29,37"></div>
   <div class="mark" style="left:13.8%;top:21%;height:clamp(60px,9vw,140px)">{logo(h="100%")}</div>
   <div class="foot"><div class="fl"><span class="cap pw-hero">Propulsé par Claude Oracle 6.2</span><h1 class="display">L'intelligence qui construit le monde réel.</h1></div>
@@ -277,6 +293,12 @@ def index():
 </section>
 """ + footer(0)
 
+ES_IN = """<div class="es-in"><div class="es-in-h cap"><span>/ Mon espace</span><span class="mute"><i></i>Saison 2051–2052</span></div>
+  <ul><li><a href="sports-espace.html#adherer"><i class="cap mute">01</i><b>Adhérer à un club</b><em class="cap">→</em><span>Choisissez votre sport et votre région sur la carte de France.</span></a></li>
+  <li><a href="sports-espace.html#adherer"><i class="cap mute">02</i><b>Acheter une licence</b><em class="cap">→</em><span>Loisir, compétition ou jeune, suivi Claude Lagos compris.</span></a></li>
+  <li><a href="sports-espace.html#licences"><i class="cap mute">03</i><b>Mes licences</b><em class="cap">→</em><span>Vos cartes de licence, toujours sur vous.</span></a></li></ul>
+  <a class="es-btn" href="sports-espace.html">Accéder à mon espace →</a></div>"""
+
 def page(i):
     f = F[i]
     # image de la filiale : assets/img/<clé>.jpg|jpeg|png|webp si elle existe, sinon la villa de Build en attendant
@@ -290,25 +312,32 @@ def page(i):
            else '<a class="pill" href="../index.html#filiales">Toutes les filiales <span class="dot">‹</span></a>')
     btn = (f'<div class="btns"><a class="btn o" href="../stanza/index.html">Ouvrir Stanza ↗</a></div>' if f["k"] == "build" else "")
     svc = "".join(f'<li><b>{t}</b><span>{d}</span></li>' for t, d in f["svc"])
-    return head(f"Anthropic {f['name']} · 2051", 1, solid=bool(light)) + topbar(1, dark=not light) + f"""
+    is_sp = f["k"] == "sports"
+    return head(f"Anthropic {f['name']} · 2051", 1, solid=bool(light), css=("sports",) if is_sp else ()) + topbar(1, dark=not light) + f"""
 <section class="fhero{' light' if light else ''}"{'' if light else ' data-dark'}>
   <img src="../assets/img/{img}" alt="">
   {grid}
   <div class="mark" data-cx="{f.get('cx', 2.5)}" style="left:13.8%;top:21%;height:clamp(60px,8vw,130px);color:{'var(--orange)' if light else '#fff'}">{logo(sub=f['name'].lower(), h="100%")}</div>
   <div class="foot"><div class="fl"><h1 class="display">{f['h1'][0]}<em>{f['h1'][1]}</em></h1></div><div class="fr"><span class="cap">Filiale {f['n']} · <span class="pw">propulsé par {f['model']}</span></span><span class="scroll-hint cap"><i></i>Défiler</span></div></div>
 </section>
+{subnav('sports') + sports_frag('sports') if is_sp else ''}
 <section class="intro">
   <div><span class="cap mute" style="display:block;margin-bottom:28px">/ Anthropic {f['name']}</span><h2 class="display reveal" style="font-size:clamp(30px,3.4vw,54px)">{f['short']}</h2></div>
-  <div class="r reveal"><p>{f['lead']}</p><ul class="mini">{svc}</ul>{cta}</div>
+  <div class="r reveal"><p>{f['lead']}</p>{ES_IN if is_sp else f'<ul class="mini">{svc}</ul>' + cta}</div>
 </section>
 <section class="feature dark" data-dark>
   <canvas class="field" data-field="{f['field']}" data-ox=".64" data-oy=".52" data-scale=".38"></canvas>
   <div class="t"><span class="cap" style="color:#888">/ {('Stanza · ' if f['k']=='build' else '')+'Système'} · {f['model']}</span><span class="cap" style="color:#888">passez la souris dans les points</span></div><div></div>
   <div class="b"><h2>{f['h1'][0]}<em>{f['h1'][1]}</em></h2>{btn}</div>
 </section>
-""" + footer(1)
+""" + footer(1, js=("sports",) if is_sp else ())
 
 open(os.path.join(ROOT, "index.html"), "w").write(index())
 for i, f in enumerate(F):
     open(os.path.join(ROOT, "filiales", f["k"] + ".html"), "w").write(page(i))
-print("ok", len(F), "filiales")
+for name, title, cur in (("football", "Football · Anthropic Sports · 2051", "football"),
+                         ("match", "Paris Saint-Germain – Real Madrid · Anthropic Sports · 2051", "football"),
+                         ("espace", "Espace personnel · Anthropic Sports · 2051", "espace")):
+    fn = {"football": "football", "match": "football-psg-real-madrid", "espace": "sports-espace"}[name]
+    open(os.path.join(ROOT, "filiales", fn + ".html"), "w").write(sports_page(name, title, cur))
+print("ok", len(F), "filiales + 3 pages Sports")

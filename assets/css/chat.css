@@ -1,0 +1,95 @@
+/* Anthropic 2051 · chat flottant : léger, sans contour, en verre dépoli SOMBRE (lisible sur fond clair comme sur fond sombre).
+   S'ouvre et se ferme par carrés, comme la transition de page (voir mosaic() dans chat.js).
+   Concept fictif : réponses préécrites, ce n'est pas une vraie IA.
+   Réglages : --chat-veil = opacité du noir (plus haut = plus lisible), --chat-blur = flou du fond. */
+.chat-fab,.chat-panel{--chat-veil:.38;--chat-blur:34px;font-family:"AS",system-ui,sans-serif}
+.chat-fab .lbl,.chat-msg .chat-link{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:500}
+
+/* bouton : noir au départ, orange au survol */
+.chat-fab{position:fixed;right:0;bottom:0;z-index:9000;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);width:var(--chat-bw,52px);height:var(--chat-bh,52px);padding:0;justify-content:center;border:0;border-radius:0;background:rgba(11,11,11,.5);color:var(--orange);
+  display:flex;align-items:center;gap:11px;cursor:pointer;transition:background .3s,color .3s,transform .5s cubic-bezier(.65,0,.35,1),opacity .3s}
+.chat-fab svg{width:24px;height:auto;display:block;flex:none;animation:chatBeat 1.6s ease-in-out infinite}
+.chat-fab .lbl{white-space:nowrap}
+.chat-fab:hover{background:var(--orange);color:#fff}
+.chat-fab.gone{transform:translateY(14px);opacity:0;pointer-events:none}
+.chat-fab:focus-visible,.chat-x:focus-visible,.chat-send:focus-visible,.chat-chip:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+
+/* panneau : verre dépoli sombre, aucun contour. Affiché = .vis, actif = .open ; le masque en carrés (apparition) vient de chat.js */
+.chat-panel{position:fixed;right:0;bottom:0;z-index:9000;width:var(--chat-pw,min(392px,100vw));height:var(--chat-ph,min(600px,100vh));
+  display:flex;flex-direction:column;color:#fff;font-size:14px;line-height:1.45;border:0;border-radius:0;
+  background:rgba(11,11,11,var(--chat-veil));
+  -webkit-backdrop-filter:blur(var(--chat-blur)) saturate(1.15);backdrop-filter:blur(var(--chat-blur)) saturate(1.15);
+  box-shadow:0 18px 60px rgba(0,0,0,.22);
+  visibility:hidden;pointer-events:none;
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.chat-panel.vis{visibility:visible}
+.chat-panel.open{pointer-events:auto}
+
+.chat-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 8px 8px 16px}
+.chat-head .logo{height:22px;color:#fff}
+.chat-head .logo svg{height:100%;width:auto;overflow:visible}
+.chat-head .logo .ast{fill:var(--orange)}
+.chat-x{flex:none;width:36px;height:36px;border:0;border-radius:0;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .25s,color .25s}
+.chat-x:hover{background:#fff;color:var(--ink)}
+.chat-tools{display:flex;align-items:center;gap:2px}
+.chat-x.chat-vol svg{width:18px;height:14px}
+.chat-vol[aria-pressed=false]{opacity:.7}
+.chat-x svg{width:13px;height:13px}
+
+/* messages : de simples rectangles, rien d'autre */
+.chat-msgs{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;gap:6px;padding:8px 12px 12px}
+.chat-msgs::-webkit-scrollbar{display:none}
+.chat-msg{max-width:88%;animation:chatPop .5s cubic-bezier(.34,1.56,.64,1) both}
+.chat-msg.bot{transform-origin:0 100%}
+.chat-msg.me{transform-origin:100% 100%}
+.chat-msg .who{display:none}
+.chat-msg .tx{padding:10px 14px 11px;overflow-wrap:anywhere}
+.chat-msg .tx p+p{margin-top:7px}
+.chat-msg.bot{align-self:flex-start;background:rgba(255,255,255,.12)}
+.chat-msg.me{align-self:flex-end;max-width:80%;background:#fff;color:var(--ink)}
+.chat-msg .chat-link{display:inline-block;margin-top:9px;color:var(--orange);line-height:1.3}
+.chat-msg .chat-link::after{content:" →"}
+.chat-msg .chat-link:hover{color:#fff}
+/* la bulle « pop » : elle jaillit de son coin avec un petit rebond */
+@keyframes chatPop{from{opacity:0;transform:scale(.5)}60%{opacity:1}to{opacity:1;transform:none}}
+@keyframes chatIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.chat-msg .caret{display:inline-block;width:6px;height:1em;margin-left:2px;vertical-align:-.14em;background:var(--orange)}
+
+/* attente : l'étoile du groupe, orange, qui bat comme celle de l'en-tête et du curseur (même rythme : 1,6 s, 1 -> 1,22) */
+.chat-msg.typing .tx{padding:13px 15px 12px}
+.chat-pulse{display:inline-block;color:var(--orange);line-height:0}
+.chat-pulse svg{width:19px;height:auto;display:block;animation:chatBeat 1.6s ease-in-out infinite}
+@keyframes chatBeat{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.22);opacity:1}}
+
+/* suggestions : de petits rectangles */
+.chat-chips{flex:none;display:flex;flex-direction:column;gap:4px;padding:0 12px 10px}
+.chat-chips:empty{display:none}
+.chat-chip{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:0;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:13px;padding:10px 14px;cursor:pointer;transition:background .25s,color .25s}
+.chat-chip::after{content:"→";margin-left:auto;color:var(--orange);transition:transform .3s}
+.chat-chip:hover{background:#fff;color:var(--ink)}
+.chat-chip:hover::after{transform:translateX(4px)}
+
+/* saisie : collée aux bords, carré d'envoi orange */
+.chat-form{flex:none;display:flex;align-items:stretch;gap:0;padding:0}
+.chat-form textarea{flex:1;min-width:0;resize:none;border:0;border-radius:0;background:rgba(255,255,255,.14);padding:14px;font:inherit;font-size:14px;line-height:1.4;color:#fff;max-height:132px;min-height:48px;outline:none}
+.chat-form textarea::placeholder{color:rgba(255,255,255,.6)}
+.chat-send{flex:none;width:48px;border:0;border-radius:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .25s,color .25s}
+.chat-send:hover:not(:disabled){background:var(--orange);color:#fff}
+.chat-send:disabled{cursor:default}
+.chat-send svg{width:17px;height:17px}
+
+/* pied : mention du modèle, en petites capitales comme le reste du site */
+.chat-foot{flex:none;display:flex;justify-content:space-between;gap:10px;white-space:nowrap;padding:7px 14px 8px;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.55);background:rgba(255,255,255,.06)}
+.chat-foot span:first-child{color:rgba(255,255,255,.8)}
+@media (max-width:520px){.chat-foot span:last-child{display:none}.chat-panel{width:100vw!important;height:min(86vh,100vh)!important}.chat-form textarea{font-size:16px}}
+@media (prefers-reduced-motion:reduce){
+  .chat-fab,.chat-msg,.chat-fab svg{transition:none;animation:none}
+  .chat-pulse svg{animation:none}
+}
+
+/* v0.9.1 : lanceur = simple point flottant (l'astérisque orange qui bat), sans carré, sans flou, sans cadre */
+.chat-fab{right:22px;bottom:22px;width:44px!important;height:44px!important;background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:0;color:var(--orange)}
+.chat-fab svg{width:30px;filter:drop-shadow(0 1px 5px rgba(0,0,0,.28))}
+.chat-fab:hover{background:transparent!important;color:var(--orange)}
+.chat-fab:hover svg{animation-duration:.8s}
+@media (max-width:640px){.chat-fab{right:12px;bottom:12px}}

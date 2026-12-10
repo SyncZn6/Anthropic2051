@@ -29,7 +29,22 @@ function headerUpdate(){
   hblocks.forEach(b=>{const t=tonePoint(b);if(b.dataset.tone!==t)b.dataset.tone=t});
   let act=-1;spyT.forEach((t,i)=>{if(t&&t.getBoundingClientRect().top<innerHeight*.4)act=i});
   spyL.forEach((a,i)=>a.classList.toggle('act',i===act));
+  moveBar(act);
 }
+/* barre orange unique : un seul élément qui glisse (position + largeur) sous le lien de la section lue ; cachée en haut de page */
+let hbar=null,barAct=-2;
+if(spyL.length){const nav=spyL[0].closest('.hnav');if(nav){hbar=document.createElement('i');hbar.className='hbar';nav.appendChild(hbar)}}
+function moveBar(act,force){
+  if(!hbar)return;if(act===barAct&&!force)return;
+  const first=barAct===-2||barAct===-1&&act>=0&&!hbar._on;barAct=act;
+  if(act<0){hbar.style.opacity='0';hbar._on=false;return}
+  const a=spyL[act];
+  if(!hbar._on){hbar.style.transition='none';}
+  hbar.style.width=a.offsetWidth+'px';hbar.style.transform='translateX('+a.offsetLeft+'px)';hbar.style.opacity='1';
+  if(!hbar._on){void hbar.offsetWidth;hbar.style.transition='';hbar._on=true}
+}
+addEventListener('resize',()=>moveBar(barAct,true));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>moveBar(barAct,true));
 let hLast=0;const headerSoon=()=>{if(hq)return;hq=true;const w=Math.max(0,90-(performance.now()-hLast));setTimeout(()=>requestAnimationFrame(()=>{hLast=performance.now();headerUpdate()}),w)};
 addEventListener('scroll',headerSoon,{passive:true});addEventListener('resize',headerSoon);
 headerSoon();setTimeout(headerUpdate,400);
@@ -115,11 +130,12 @@ $$('.grid-fx').forEach(g=>{
     setTimeout(()=>{g.classList.remove('draw');ov.remove()},850+Math.max(cols,rows)*150+1300+600);
   }
   function build(){
-    const cols=innerWidth<700?Math.max(3,Math.round(cols0/2)):cols0;
-    {const hero=g.parentElement,cc=hero.clientWidth/cols;hero.style.minHeight='';hero.style.height=(Math.max(4,Math.ceil((innerHeight-2)/cc))*cc)+'px'}
+    const local=g.hasAttribute('data-local'),soft=g.hasAttribute('data-soft');/* local : grille d'une vignette, alignée sur la grille dessinée dans l'image ; soft : flou plus léger */
+    const cols=(innerWidth<700&&!local)?Math.max(3,Math.round(cols0/2)):cols0;
+    if(!local&&g.parentElement.matches('.hero,.fhero')){const hero=g.parentElement,cc=hero.clientWidth/cols;hero.style.minHeight='';hero.style.height=(Math.max(4,Math.ceil((innerHeight-2)/cc))*cc)+'px'}
     const w=g.clientWidth,h=g.clientHeight,c=w/cols,rows=Math.ceil(h/c);
     lastW=innerWidth;lastH=innerHeight;
-    g.style.gridTemplateColumns=`repeat(${cols},${c}px)`;g.style.gridAutoRows=c+'px';g.style.setProperty('--bl',Math.round(w*7/1200)+'px');
+    g.style.gridTemplateColumns=`repeat(${cols},${c}px)`;g.style.gridAutoRows=c+'px';g.style.setProperty('--bl',Math.round((local?Math.max(4,c*.1):w*7/1200)*(soft?.3:1))+'px');
     g.innerHTML='';act=[];cells=[];const lf=lineField();
     for(let i=0;i<cols*rows;i++){const s=document.createElement('span');
       s.style.setProperty('--la',lf(((i%cols)+.5)/cols,(Math.floor(i/cols)+.5)/rows).toFixed(2));
@@ -132,11 +148,11 @@ $$('.grid-fx').forEach(g=>{
     act.forEach(a=>paint(a.c,(performance.now()-a.t0)/a.dur));
     /* traits toujours affichés : plus de tracé animé (drawLines reste dispo mais n'est plus appelé) */
     nextSpawn=performance.now()+400;start();
-    g._c=c;document.documentElement.style.setProperty('--gc',c+'px');{const hh=g.parentElement.getBoundingClientRect().height;g.parentElement.style.setProperty('--gb',(hh-Math.floor(hh/c+.001)*c)+'px')}alignMarks(g);
+    if(!local){g._c=c;document.documentElement.style.setProperty('--gc',c+'px');{const hh=g.parentElement.getBoundingClientRect().height;g.parentElement.style.setProperty('--gb',(hh-Math.floor(hh/c+.001)*c)+'px')}alignMarks(g)}
   }
   build();
   addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(innerWidth!==lastW||innerHeight>lastH+1)build()},120)});
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>alignMarks(g));/* pas de reconstruction quand seule la hauteur change (barre d'adresse mobile) */
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!g.hasAttribute("data-local"))alignMarks(g)});/* pas de reconstruction quand seule la hauteur change (barre d'adresse mobile) */
   new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis)start()}).observe(g);
   document.addEventListener('visibilitychange',()=>{vis=!document.hidden;if(vis)start()});
 });
@@ -201,7 +217,7 @@ $$('.vlist').forEach(l=>{
     if(!cnt)return;
     if(!cnt._v){
       cnt.innerHTML=[...txt].map(()=>'<span class="dg" style="display:inline-block;overflow:hidden;vertical-align:top;height:1.1em;padding:0;margin:-.125em 0;text-align:center"><span class="dr" style="display:block;transform:translateY(0)">'+[0,1,2,3,4,5,6,7,8,9].map(d=>'<span style="display:block;height:1.1em;line-height:1.1em">'+d+'</span>').join('')+'</span></span>').join('');
-      const fit=()=>{const t=document.createElement('span');t.style.cssText='position:absolute;visibility:hidden;white-space:pre';cnt.appendChild(t);let m=0;for(let d=0;d<10;d++){t.textContent=d;m=Math.max(m,t.getBoundingClientRect().width)}t.remove();[...cnt.querySelectorAll('.dg')].forEach(g=>g.style.width=m+'px')};
+      const fit=()=>{const t=document.createElement('span');t.style.cssText='position:absolute;visibility:hidden;white-space:pre';cnt.appendChild(t);let m=0;for(let d=0;d<10;d++){t.textContent=d;m=Math.max(m,t.getBoundingClientRect().width)}t.remove();[...cnt.querySelectorAll('.dg')].forEach(g=>g.style.width='calc('+m+'px + .12em)')};
       fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
     }
     const first=!cnt._v;cnt._v=txt;
@@ -216,15 +232,28 @@ $$('.vlist').forEach(l=>{
     words.forEach((w,k)=>{const a=document.createElement('span');a.className='sw';const i=document.createElement('span');i.className='si';i.textContent=w;i.style.setProperty('--dl',(k*55)+'ms');a.appendChild(i);h.appendChild(a);if(k<words.length-1)h.appendChild(document.createTextNode(' '))})});
   const vd=$('.vdesc',sec);
   let cur=-1;
+  /* description : même animation que les titres du site (chaque mot monte de son masque), rejouée à chaque changement de valeur */
+  const setDesc=(k,instant)=>{
+    if(!vd)return;clearTimeout(vd._t);
+    const put=()=>{
+      const words=$('p',items[k]).textContent.trim().split(/\s+/);
+      vd.classList.remove('in');vd.innerHTML='';vd.classList.add('tsplit');
+      words.forEach((w,j)=>{const a=document.createElement('span');a.className='sw';const i=document.createElement('span');i.className='si';i.textContent=w;i.style.setProperty('--dl',(j*18)+'ms');a.appendChild(i);vd.appendChild(a);if(j<words.length-1)vd.appendChild(document.createTextNode(' '))});
+      vd.classList.remove('sw2');void vd.offsetWidth;
+      if(vd._show)vd.classList.add('in');
+    };
+    vd.classList.add('sw2');
+    vd._t=setTimeout(put,instant?0:140);
+  };
   const sel=k=>{
     if(k===cur)return;cur=k;
     items.forEach((li,j)=>li.classList.toggle('on',j===k));
     setCount(String(k+1).padStart(2,'0'));
-    if(vd){vd.classList.add('sw2');clearTimeout(vd._t);vd._t=setTimeout(()=>{vd.textContent=$('p',items[k]).textContent;vd.classList.remove('sw2')},cur===k&&vd.textContent===''?0:140)}
+    setDesc(k,cur===k&&vd&&vd.textContent==='');
   };
   items.forEach((li,k)=>{li.addEventListener('mouseenter',()=>sel(k));li.addEventListener('focus',()=>sel(k))});
   setCount('01');sel(0);
-  new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){items.forEach((li,j)=>setTimeout(()=>{li.classList.add('shown');$('h4',li).classList.add('in')},j*90));o.disconnect()}},{threshold:.25}).observe(sec);
+  new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){items.forEach((li,j)=>setTimeout(()=>{li.classList.add('shown');$('h4',li).classList.add('in')},j*90));if(vd){vd._show=true;vd.classList.add('in')}o.disconnect()}},{threshold:.25}).observe(sec);
 });
 
 /* ---- apparition au défilement ---- */

@@ -64,3 +64,41 @@ Palette par filiale (Build #FFE600, Energy #9DFF00, Sports #FF0040, Engineering 
 ## v0.7.9
 - Oracle : bloc redescendu à mi-chemin (≈ 90 px plus bas que v0.7.8).
 - Histoire : photo derrière l'animation retirée. Pour la remettre : ajouter la classe "photo" à <figure class="tvid"> dans build.py (la règle .tvid.photo et assets/img/villa.jpg restent en place).
+
+## v0.7.10 : favicon
+- Favicon = astérisque orange du logo (assets/logos/ETOILE_PLEINE.svg, mêmes tracés), fond transparent. Ajouts : favicon.ico, paramètre ?v=2 sur tous les liens (force le rafraîchissement), même favicon sur la page Stanza (le script stanza_sync.py remplace celui de l'app d'origine). Chemins relatifs vérifiés sur accueil, filiales, stanza.
+- Si l'onglet n'affiche rien : les navigateurs (Safari surtout) n'affichent pas toujours le favicon des fichiers ouverts en local ; fermer l'onglet, vider le cache (Cmd+Maj+R) ou ouvrir via un petit serveur (python3 -m http.server).
+
+## v0.7.11
+- Valeurs : fenêtre des gros chiffres réduite (clip-path) pour ne plus mordre sur le texte ; largeur des chiffres + .12em (le 05 n'est plus coupé à droite) ; description sous le chiffre animée mot à mot comme les titres du site, rejouée à chaque changement de valeur (hauteur fixe conservée).
+- Header : barre orange unique (.hbar) qui glisse (position + largeur) sous le lien de la section lue, cachée en haut de page. Les anciennes barres par lien (::after) sont supprimées.
+
+## v0.7.12
+- Fonds Space, Bank, Mobility (assets/img/<clé>.jpg, fournis par Thomas, 1586 px) : les 8 filiales ont leur image (Build = villa.jpg / fond_build_V2). Voile dégradé léger en bas des héros pour la lisibilité.
+- Logo « Claude Oracle 6.2 » : les rayons se rétractent vers le centre jusqu'à un point puis repoussent (clip-path circle, 2,8 s, boucle sans pause).
+
+## v0.7.13
+- Fond de l'accueil = fond_group.png (assets/img/group.jpg, arche de pierre). La villa (fond_build_V2) reste sur la page Build. Constante : l'image du hero d'accueil est dans build.py (index()).
+
+## v0.7.14
+- L'astérisque de la ligne « Disponible pour les huit filiales · version 6.2 » (Oracle) reprend l'animation point/astérisque du header : mêmes keyframes `morph` partagés (sélecteur `.hinfo .hs,.tagline .tg`). Favicon et astérisque centrale du header restent fixes.
+
+## v0.8 : filiale Sports développée (reprise de l'ancienne version filiale_sport.html)
+- 4 pages : filiales/sports.html (hero Sports inchangé + section « Choisir un sport » : 23 sports, sélection, recherche), football.html (catalogue des matchs), football-psg-real-madrid.html (lecteur du match, statistiques, terrain 3D en points), sports-espace.html (espace personnel : tableau de bord, adhérer avec carte des régions et clubs, licences, profil).
+- Sources des pages dans _generateur/sports/*.html (fragments), habillage (head, header, footer) par build.py. CSS : assets/css/sports.css, JS : assets/js/sports.js, images : assets/img/sports/ (23) et assets/img/football/ (matchs + 8 blasons).
+- Adaptations V3 : header unique avec liens Sports / Football / Espace personnel / Adhérer (page courante soulignée), boutons carrés (lecteur du match inclus), plus de clignotement (points « en direct » fixes), filet orange du bloc noir du match retiré, grilles de vignettes gérées par site.js (data-local, data-soft), sélecteur [data-cx] du catalogue corrigé (collision avec les marques du hero).
+- Non repris : le menu « Mes licences » du header (accessible par l'onglet de l'espace personnel).
+
+## v0.8.1 (2026-12-10) — retouches Sports
+- Header principal du site conservé sur les pages Sports ; navigation Sports (Sports / Football / Espace personnel / Adhérer) en sous-barre fine collante.
+- Intro de sports.html : bloc « Mon espace » de l'ancienne version (adhérer, licence, mes licences) à la place des services + bouton.
+- Catalogue football : blasons et score centrés dans le rectangle.
+- Page match : barre de score resserrée ; tout le bas (stats clés, statistiques, graphiques, analyse) en clair sur toute la largeur, seul le terrain 3D reste sur noir.
+- Nouvelle phrase Sports : « Chaque effort mieux compris. » + description (accueil et page filiale) dans build.py.
+
+## v0.9 (2026-12-10) : chatbot « Oracle » repris de l'ancienne version (dossier BOT_SITE)
+- Repris uniquement : assets/js/chat.js (base de réponses préécrites, ~100 sujets, ouverture/fermeture en carrés, voix), assets/css/chat.css, assets/audio/oracle/ (336 MP3, une voix par phrase, nommés par hash du texte). Rien d'autre de l'ancien site.
+- Intégré par le générateur : head() charge chat.css, footer() charge chat.js, donc toutes les pages générées (accueil, 8 filiales, 3 pages Sports). Pas sur stanza/index.html (autre application).
+- Adapté au V3 : bouton carré en verre sombre avec l'astérisque orange qui bat (1,6 s) au lieu de tourner, curseur de saisie fixe (plus de clignotement), pied « Propulsé par Claude Oracle 6.2 · Démo fictive », panneau plein écran en largeur sur mobile.
+- Hors ligne : aucun appel réseau, aucune clé. Si une phrase n'a pas de MP3 (heure, date, textes ajoutés), la voix du navigateur la lit. Les MP3 correspondent au texte exact : modifier une réponse oblige à régénérer son MP3 (sinon voix du navigateur).
+- Sauvegarde avant : ../anthropic_site_sauvegardes/v0.8.4/
