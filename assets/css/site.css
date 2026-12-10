@@ -26,22 +26,10 @@ img{display:block;max-width:100%}
 .logo.orange{color:var(--orange)}
 
 /* ---------- en-tête ---------- */
-.top{position:fixed;inset:0 0 auto 0;z-index:40;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:16px var(--pad);transition:background .35s,color .35s,border-color .35s;border-bottom:1px solid transparent}
-.top .left{display:flex;gap:22px;align-items:center}
-.top .left a{position:relative}
-.top .left a:hover{color:var(--orange)}
-.top .brand{height:34px;justify-self:center}
-.top .right{justify-self:end;display:flex;gap:18px;align-items:center}
-.top.on-dark{color:#fff}
-.top.solid{background:rgba(241,239,236,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);border-color:var(--line)}
-.top.solid.ondk{background:rgba(11,11,11,.8);color:#fff;border-color:#222}
 .u{border-bottom:1px solid currentColor;padding-bottom:1px}
 .clock b{font-weight:500}
 
 /* pilule menu (refs 1 & 2) */
-.menu-pill{position:fixed;right:var(--pad);top:50%;transform:translateY(-50%);z-index:45;display:flex;align-items:center;gap:22px;background:var(--ink);color:#fff;border-radius:99px;padding:7px 8px 7px 14px;cursor:pointer;border:1px solid rgba(255,255,255,.14)}
-.menu-pill i{width:7px;height:7px;border-radius:50%;background:#fff;display:block;margin-right:3px;transition:background .3s}
-.menu-pill:hover i{background:var(--orange)}
 
 /* bouton pilule */
 .pill{display:inline-flex;align-items:center;gap:26px;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 6px 6px 16px;font-size:14px;transition:border-color .25s}
@@ -68,12 +56,25 @@ img{display:block;max-width:100%}
 /* ---------- héros image + grille (tests de mise en page) ---------- */
 .hero{position:relative;height:100vh;min-height:620px;overflow:hidden;background:#222}
 .hero > img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.grid-fx{position:absolute;inset:0;display:grid;pointer-events:none}
-.grid-fx span{border-right:1px solid rgba(255,255,255,.42);border-bottom:1px solid rgba(255,255,255,.42);position:relative}
-.grid-fx span::after{content:"";position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease}
-.grid-fx span.b::after{opacity:1;backdrop-filter:blur(22px) saturate(1.05);-webkit-backdrop-filter:blur(22px)}
-.grid-fx span.t::after{opacity:1;backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);background:rgba(160,158,150,.35)}
-.grid-fx.darkline span{border-color:rgba(0,0,0,.12)}
+.grid-fx{position:absolute;inset:0;display:grid;pointer-events:none;--lr:255,255,255;--lb:.42;--bl:17px}
+.grid-fx span{position:relative;--lv:1;--lh:1;--al:calc(var(--lb)*var(--la,1));
+  background:linear-gradient(rgba(var(--lr),var(--al)),rgba(var(--lr),var(--al))) right top/1px calc(var(--lv)*100%) no-repeat,
+             linear-gradient(rgba(var(--lr),var(--al)),rgba(var(--lr),var(--al))) left bottom/calc(var(--lh)*100%) 1px no-repeat}
+/* apparition des traits (arrivée par la transition) : les vrais traits, d'un bout à l'autre, se dessinent un par un.
+   Pendant ce temps les traits propres aux cases sont masqués ; ils reprennent la main à la fin, identiques. */
+.grid-fx.draw span{background:none}
+.grid-fx .ln{position:absolute;inset:0;pointer-events:none}
+.grid-fx .ln i{position:absolute;display:block;transform:scaleY(0);transform-origin:top;animation:lnV 1.3s cubic-bezier(.45,0,.15,1) var(--dl,0ms) forwards}
+.grid-fx .ln i.h{transform:scaleX(0);transform-origin:left;animation-name:lnH}
+@keyframes lnV{to{transform:scaleY(1)}}
+@keyframes lnH{to{transform:scaleX(1)}}
+/* case active : --p (0 a 1) monte puis redescend en ligne droite, pilote par site.js.
+   flou et voile blanc suivent le meme curseur ; le grain n'apparait que sur le voile */
+.grid-fx span::after,.grid-fx span::before{content:"";position:absolute;inset:0;display:none}
+.grid-fx span.on::after,.grid-fx span.on::before{display:block}
+.grid-fx span.on::after{backdrop-filter:blur(calc(var(--p,0)*var(--bl)));-webkit-backdrop-filter:blur(calc(var(--p,0)*var(--bl)));background:rgba(255,255,255,calc(var(--pw,0)*var(--w,.3)))}
+.grid-fx span.on::before{z-index:1;mix-blend-mode:overlay;opacity:calc(var(--pw,0)*.35);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.grid-fx.darkline{--lr:0,0,0;--lb:.12}
 .hero .mark{position:absolute;z-index:3;color:#fff}
 .hero .foot{position:absolute;left:var(--pad);right:var(--pad);bottom:var(--pad);z-index:3;color:#fff;display:flex;justify-content:space-between;align-items:flex-end;gap:30px}
 .hero .foot h1{font-size:clamp(30px,3.6vw,58px);max-width:15ch}
@@ -102,7 +103,26 @@ section{position:relative}
 .sub h3 .a{width:18px;height:18px;opacity:0;transform:rotate(-40deg) scale(.6);transition:all .45s;color:var(--orange)}
 .sub p{color:var(--mute);max-width:250px;font-size:13.5px}
 .sub .go{margin-top:auto;padding-top:24px;font-size:12px;opacity:0;transform:translateY(6px);transition:all .3s}
+.sub{overflow:hidden}
+.sub>:not(.ph){position:relative;z-index:1}
+.sub .ico,.sub h3,.sub p{max-width:56%}
 .sub:hover{background:var(--paper)}
+/* au survol : la photo est découpée en carrés. Chaque carré contient sa propre part de la photo (plus grande que lui, donc le flou ne
+   bave jamais sur les côtés), floue et recouverte de la couleur de la carte, puis se défloute et se dissout à son tour.
+   Hors survol, tout est remis à zéro tout de suite pour repartir du début au prochain survol. */
+.sub .ph{position:absolute;top:0;right:0;bottom:0;width:42%;z-index:0;overflow:hidden;visibility:hidden;container-type:size}
+.sub .ph>img{display:none}
+.sub .ph .q{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(var(--rows,5),1fr)}
+.sub .ph .q i{display:block;position:relative;overflow:hidden}
+.sub .ph .q i img{position:absolute;max-width:none;object-fit:cover;width:calc(100cqw + 80px);height:calc(100cqh + 80px);
+  left:calc(var(--cx)*-50cqw - 40px);top:calc(var(--cy)*-100cqh/var(--rows,5) - 40px);filter:blur(16px);transition:none}
+.sub .ph .q i::after{content:"";position:absolute;inset:0;background:#FAF9F7;opacity:1;transition:none}
+.sub:hover .ph{visibility:visible}
+.sub:hover .ph .q i img{filter:blur(0);transition:filter .9s cubic-bezier(.45,0,.25,1) var(--d)}
+.sub:hover .ph .q i::after{opacity:0;transition:opacity .9s cubic-bezier(.45,0,.25,1) var(--d)}
+.sub .sublogo{transition:color .3s}
+.sub:hover .sublogo{color:var(--orange)}
+@media (max-width:600px){.sub .ph{display:none}}
 .sub:hover .ico svg{stroke:var(--orange)}
 .sub:hover h3 .a{opacity:1;transform:none}
 .sub:hover .go{opacity:1;transform:none}
@@ -114,9 +134,9 @@ section{position:relative}
 .values .ph{width:min(360px,80%);aspect-ratio:4/3;overflow:hidden;position:relative}
 .values .ph canvas{width:100%;height:100%;display:block;background:var(--night)}
 .vlist{list-style:none;border-top:1px solid var(--line)}
-.vlist li{border-bottom:1px solid var(--line);padding:10px 0 12px;cursor:default;transition:border-color .3s}
-.vlist li h4{font-size:clamp(34px,3.8vw,62px);font-weight:400;letter-spacing:-.035em;font-variation-settings:"opsz" 48;line-height:1.05;color:#CFCCC7;transition:color .35s}
-.vlist li p{max-height:0;overflow:hidden;opacity:0;color:var(--mute);font-size:14px;transition:all .45s}
+.vlist li{border-bottom:1px solid var(--line);padding:10px 0 12px;cursor:default;transition:border-color .2s}
+.vlist li h4{font-size:clamp(34px,3.8vw,62px);font-weight:400;letter-spacing:-.035em;font-variation-settings:"opsz" 48;line-height:1.05;color:#CFCCC7;transition:color .2s}
+.vlist li p{max-height:0;overflow:hidden;opacity:0;color:var(--mute);font-size:14px;transition:all .3s}
 .vlist li.on{border-bottom-color:var(--ink)}
 .vlist li.on h4{color:var(--ink)}
 .vlist li.on p{max-height:60px;opacity:1;margin-top:6px}
@@ -202,6 +222,12 @@ footer .legal{display:flex;justify-content:space-between;border-top:1px solid #2
 
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s ease}
 .reveal.in{opacity:1;transform:none}
+/* titres découpés en mots (voir site.js) : le mot monte du bas de son masque en pivotant de 5° */
+.tsplit .sw{display:inline-block;overflow:hidden;vertical-align:top;padding:.08em .05em .2em;margin:-.08em -.05em -.2em}
+.tsplit .si{display:inline-block;transform:translateY(118%) rotate(5deg);transform-origin:0 100%;opacity:0;
+  transition:transform 1.15s cubic-bezier(.16,1,.3,1) calc(var(--dl,0ms) + var(--b,0ms)),opacity .5s ease calc(var(--dl,0ms) + var(--b,0ms))}
+.tsplit.in .si{transform:none;opacity:1}
+@media (prefers-reduced-motion:reduce){.tsplit .si{transform:none;opacity:1;transition:none}}
 
 @media (max-width:900px){
   .top .left a:not(:first-child),.top .right{display:none}
@@ -227,22 +253,6 @@ footer .big .logo svg{width:100%;height:auto}
 .feature canvas.field{cursor:crosshair}
 
 /* ---------- v0.3 : en-tête ---------- */
-.top{grid-template-columns:1fr auto 1fr;padding:14px var(--pad)}
-.top .left{gap:4px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:4px;justify-self:start;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.top .left a{font-size:13px;padding:7px 14px;border-radius:99px;transition:background .25s,color .25s;display:flex;align-items:center;gap:8px}
-.top .left a::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--orange);transform:scale(0);transition:transform .25s}
-.top .left a:hover{color:inherit;background:rgba(255,255,255,.14)}
-.top .left a:hover::before{transform:scale(1)}
-.top:not(.on-dark) .left,.top.solid .left{background:rgba(0,0,0,.03);border-color:var(--line)}
-.top:not(.on-dark) .left a:hover,.top.solid .left a:hover{background:var(--ink);color:#fff}
-.top.solid.ondk .left{background:rgba(255,255,255,.06);border-color:#333}
-.top.solid.ondk .left a:hover{background:#fff;color:#000}
-.top .brand{height:34px;width:34px;display:block;color:var(--orange)}
-.top .brand .mk{width:100%;height:100%;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
-.top .brand:hover .mk{transform:rotate(180deg)}
-.top .right{gap:22px}
-.powered{display:flex;align-items:center;gap:7px;opacity:.75}
-.powered i{width:6px;height:6px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 0 rgba(255,109,5,.6);animation:pulse 2.4s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,109,5,.55)}70%{box-shadow:0 0 0 7px rgba(255,109,5,0)}100%{box-shadow:0 0 0 0 rgba(255,109,5,0)}}
 .pw{opacity:.7}
 .pw-hero{display:block;margin-bottom:16px;opacity:.75;letter-spacing:.08em}
@@ -272,6 +282,8 @@ footer .big .logo svg{width:100%;height:auto}
 .values{grid-template-columns:1fr 1.5fr;align-items:start}
 .values .l{position:sticky;top:110px;gap:36px;justify-content:flex-start}
 .vbig{display:flex;align-items:baseline;gap:6px}
+.vbig b .dg{display:inline-grid;overflow:hidden;padding:.14em 0;margin:-.14em 0;width:var(--dw,auto);justify-items:center}
+.vbig b .dc{grid-area:1/1;display:block}
 .vbig b{font-weight:400;font-size:clamp(90px,11vw,180px);letter-spacing:-.06em;line-height:.85;font-variation-settings:"opsz" 48;color:var(--orange)}
 .vlist li{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:baseline}
 .vlist li .vn{color:#bdb9b3;transition:color .3s}
@@ -281,3 +293,348 @@ footer .big .logo svg{width:100%;height:auto}
 .time li.big b{font-size:44px}
 .time li.big p{font-size:17px;max-width:600px}
 @media (max-width:900px){.top .left,.powered{display:none}.lagos{grid-template-columns:1fr}.values .l{position:static}}
+
+/* ---------- transition de page : carres blancs ---------- */
+html.pt-cover::before{content:"";position:fixed;inset:0;background:#fff;z-index:9998;animation:ptSecours 0s 3s forwards}
+@keyframes ptSecours{to{opacity:0;visibility:hidden}}
+.pt{position:fixed;inset:0;z-index:9999;display:grid;pointer-events:none;overflow:hidden}
+/* le flou s'installe en premier (il démarre seul), le blanc le rejoint ensuite ; au retour, le blanc part avant le flou */
+.pt span{--a:0;--aw:0;background:rgba(255,255,255,var(--aw));backdrop-filter:blur(calc(var(--a)*22px));-webkit-backdrop-filter:blur(calc(var(--a)*22px));
+  transition:background-color calc(var(--pt-d,480ms)*.7) cubic-bezier(.45,0,.2,1) var(--r,0ms),
+             backdrop-filter var(--pt-d,480ms) cubic-bezier(.4,0,.2,1) calc(var(--r,0ms) + var(--pt-d,480ms)*.3),
+             -webkit-backdrop-filter var(--pt-d,480ms) cubic-bezier(.4,0,.2,1) calc(var(--r,0ms) + var(--pt-d,480ms)*.3)}
+.pt.on span{--a:1;--aw:1;box-shadow:0 0 0 .5px rgba(255,255,255,.9);transition-delay:calc(var(--d,0ms) + var(--pt-d,480ms)*.3),var(--d,0ms),var(--d,0ms)}
+.pt.now span{transition:none}
+
+/* scroll lisse (Lenis, voir assets/js/smoothscroll.js) */
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-stopped{overflow:clip}
+.lenis.lenis-scrolling iframe{pointer-events:none}
+
+/* barre de navigation : un rectangle calé dans l'angle du site, de 2 colonnes sur 1 rangée de la grille du haut de page
+   (--gc = côté d'une case, posé par site.js), dont les bords suivent les traits de la grille */
+/* une seule ligne : 4 liens dans un rectangle de 2 colonnes sur une demi-rangée (deux liens par colonne de la grille) */
+/* plus de barre sur toute la largeur : seul le rectangle de nav a un fond, le reste flotte au-dessus de la page */
+/* hauteur : un quart de case */
+/* le rectangle de nav ne devient jamais noir : le blanc s'intensifie et le texte passe au noir une fois la page défilée */
+/* la barre reste affichée par-dessus la transition de page */
+/* pages à hero clair : même rectangle de verre léger qu'ailleurs (texte noir), il ne se remplit qu'une fois la page défilée */
+/* même rectangle de verre en haut à droite (2 colonnes, un quart de case de haut) pour l'info, et même style de texte que la nav */
+
+/* sélection de texte en orange */
+::selection{background:var(--orange);color:#fff}
+::-moz-selection{background:var(--orange);color:#fff}
+
+/* section Modèles : posée sur la grille (--gc = côté d'une case, 8 colonnes). Plus de marges vides en haut et en bas :
+   la section fait 4 cases de haut pour Oracle et 2 pour Lagos, texte calé sur les traits. */
+.models{position:relative;padding:0;background:var(--night)}
+.mhead{position:absolute;top:0;left:0;right:0;z-index:3;margin:0;padding:calc(var(--gc,12.5vw)*.14) calc(var(--gc,12.5vw)*.2);pointer-events:none}
+.oracle{min-height:calc(var(--gc,12.5vw)*4);border-top:0;padding:0;align-items:flex-end}
+.otxt{width:calc(var(--gc,12.5vw)*3.2);max-width:none;padding:calc(var(--gc,12.5vw)*.5) calc(var(--gc,12.5vw)*.2) calc(var(--gc,12.5vw)*.2)}
+.lagos{grid-template-columns:repeat(8,1fr);gap:0;min-height:calc(var(--gc,12.5vw)*2);align-items:center;padding:0;border-top:1px solid rgba(255,255,255,.1)}
+.lagos>*{padding:0 calc(var(--gc,12.5vw)*.2)}
+.lagos>:nth-child(1){grid-column:1/4}
+.lagos>:nth-child(2){grid-column:4/7}
+.lagos>:nth-child(3){grid-column:7/9}
+@media (max-width:900px){
+  .models{background:var(--night)}
+  .mhead{position:static;padding:90px var(--pad) 20px}
+  .oracle{min-height:80vh}.otxt{width:100%;padding:40px var(--pad)}
+  .lagos{grid-template-columns:1fr;gap:20px;padding:30px var(--pad)}.lagos>*{padding:0;grid-column:auto!important}
+}
+/* Lagos sur une seule ligne : une case de haut */
+.lagos{min-height:var(--gc,12.5vw)}
+.lagos>:nth-child(1){grid-column:1/3}
+.lagos>:nth-child(2){grid-column:3/7}
+.lagos>:nth-child(2) p,.lagos p{max-width:none}
+.lagos>:nth-child(3){grid-column:7/9}
+.lagos h3{margin-top:4px}
+@media (max-width:900px){.lagos{min-height:0}.lagos>*{grid-column:auto!important}}
+.lagos h3{font-size:clamp(26px,2.6vw,42px);white-space:nowrap}
+
+/* valeurs : section épinglée. Le numéro est mis en valeur à gauche, les valeurs apparaissent une à une quand on défile */
+.values{display:block;padding:0;height:calc(100vh + 7*20vh);position:relative}
+.vpin{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:1fr 1.5fr;gap:var(--pad);align-items:center;padding:0 var(--pad);overflow:hidden}
+.values .l{position:static;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:28px;padding:96px 0 40px}
+.vbig b{font-size:clamp(150px,23vw,380px)}
+.vbig .mute{font-size:clamp(14px,1.4vw,22px)}
+.vlist{border-top:0}
+.vlist li{display:block;padding:16px 0 18px;border-bottom:1px solid transparent;transition:border-color .5s}
+.vlist li.shown{border-bottom-color:var(--line)}
+.vlist li.on{border-bottom-color:var(--ink)}
+.vlist li h4{font-size:clamp(28px,3.2vw,54px);color:#CFCCC7;transition:color .45s}
+.vlist li.on h4{color:var(--ink)}
+.vlist li p{font-size:14px;max-width:520px;transition:max-height .5s ease,opacity .5s ease,margin .5s ease}
+@media (max-width:900px){.vpin{grid-template-columns:1fr;align-content:center;gap:10px}.values .l{padding:90px 0 0;flex-direction:row;align-items:flex-end;justify-content:space-between}.vbig b{font-size:clamp(90px,28vw,160px)}}
+
+/* photo des cartes : cases carrées d'une demi-case de grille, largeur de la photo = 1 case de grille, hauteur de carte = 380px comme avant */
+.sub{min-height:380px}
+.sub .ph{width:var(--gc,42%)}
+.sub .ico,.sub h3,.sub p{max-width:50%}
+.sub .ph .q{grid-template-rows:none;grid-auto-rows:var(--s);align-content:start;bottom:auto;height:auto}
+.sub .ph .q i img{left:-40px;top:calc(var(--cy)*var(--s)*-1 - 40px)}
+.sub .ph .q i img{width:calc(var(--s)*2 + 80px);height:calc(100cqh + 80px)}
+.sub .ph .q i img{left:calc(var(--cx)*var(--s)*-1 - 40px)}
+
+/* cases presque carrées : la hauteur de la carte est divisée en un nombre entier de rangées, plus aucun bout coupé en bas */
+.sub .ph .q i img{width:calc(100cqw + 80px);left:calc(var(--cx)*-50cqw - 40px)}
+
+/* survol réversible : à la sortie l'effet se rejoue à l'envers, et un retour sur la carte repart de l'état où il en était */
+.sub .ph{transition:visibility 0s linear 1.6s}
+.sub:hover .ph{transition-delay:0s}
+.sub .ph .q i img{transition:filter .9s cubic-bezier(.45,0,.25,1) var(--d)}
+.sub .ph .q i::after{transition:opacity .9s cubic-bezier(.45,0,.25,1) var(--d)}
+/* plus de filet clair entre la dernière rangée de cartes et la section sombre */
+@media (min-width:901px){.sub:nth-last-child(-n+4){border-bottom:0}}
+
+/* le voile des carrés prend exactement la couleur de fond de la carte à tout moment (même durée que le fond de carte) */
+.sub .ph .q i::after{background:var(--bg);transition:opacity .9s cubic-bezier(.45,0,.25,1) var(--d),background .35s}
+.sub:hover .ph .q i::after{background:var(--paper);transition:opacity .9s cubic-bezier(.45,0,.25,1) var(--d),background .35s}
+
+/* animation plus rapide */
+.sub .ph{transition:visibility 0s linear .95s}
+.sub:hover .ph{transition-delay:0s}
+.sub .ph .q i img,.sub:hover .ph .q i img{transition:filter .5s cubic-bezier(.45,0,.25,1) calc(var(--d)*.5)}
+.sub .ph .q i::after{transition:opacity .5s cubic-bezier(.45,0,.25,1) calc(var(--d)*.5),background .35s}
+.sub:hover .ph .q i::after{transition:opacity .5s cubic-bezier(.45,0,.25,1) calc(var(--d)*.5),background .35s}
+
+/* curseur rond orange → logo au survol (masque circulaire qui s'ouvre) */
+.has-cur,.has-cur *{cursor:none!important}
+.cur{position:fixed;left:0;top:0;width:0;height:0;z-index:100000;pointer-events:none;opacity:0;transition:opacity .3s}
+.cur.on{opacity:1}
+.cur-dot{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--orange);
+  transition:transform .6s cubic-bezier(.16,1,.3,1),opacity .35s cubic-bezier(.16,1,.3,1)}
+.cur-logo{position:absolute;left:-34px;top:-34px;width:68px;height:68px;display:grid;place-items:center;color:var(--orange);
+  clip-path:circle(0px at 50% 50%);transition:clip-path .7s cubic-bezier(.16,1,.3,1)}
+.cur-logo svg{width:58px;height:auto;display:block;transform:scale(.6);transition:transform .7s cubic-bezier(.16,1,.3,1)}
+.cur.hov .cur-logo{clip-path:circle(34px at 50% 50%)}
+.cur.hov .cur-logo svg{transform:scale(1)}
+.cur.hov .cur-dot{transform:scale(2.4);opacity:0}
+.cur.dn .cur-dot{transform:scale(.7)}
+.cur.dn.hov .cur-logo svg{transform:scale(.85)}
+
+/* curseur plus petit */
+.cur-dot{left:-4px;top:-4px;width:8px;height:8px}
+.cur-logo{left:-16px;top:-16px;width:32px;height:32px}
+.cur-logo svg{width:28px}
+.cur.hov .cur-logo{clip-path:circle(16px at 50% 50%)}
+.cur.hov .cur-dot{transform:scale(2)}
+
+/* le texte s'arrête avant la photo, avec une marge de 28px */
+.sub .ico,.sub h3,.sub p{max-width:calc(50% - 28px)}
+
+
+/* =====================================================================
+   v0.5
+   ===================================================================== */
+:root{--g:var(--gc,12.5vw)}
+
+/* ---------- en-tête : une seule barre sur toute la largeur ----------
+   elle lit le fond qu'elle survole (data-tone, posé par site.js) : verre clair sur photo, papier sur fond clair, noir sur fond noir */
+.top{position:fixed;left:0;right:0;top:0;z-index:10001;height:calc(var(--g)*.3);min-height:42px;display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;padding:0 var(--ins);box-sizing:border-box;
+  --hb:rgba(255,255,255,.12);--hc:#fff;--hl:rgba(255,255,255,.42);--hh:#fff;--hhc:#121212;
+  background:var(--hb);color:var(--hc);border-bottom:1px solid var(--hl);transition:background .35s,color .35s,border-color .35s}
+.top[data-tone=glass],.top[data-tone=lightglass]{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.top[data-tone=lightglass]{--hb:rgba(255,255,255,.6);--hc:#121212;--hl:rgba(0,0,0,.16);--hh:#121212;--hhc:#fff}
+.top[data-tone=light]{--hb:rgba(250,249,247,.94);--hc:#121212;--hl:#DAD7D2;--hh:#121212;--hhc:#fff}
+.top[data-tone=dark]{--hb:rgba(11,11,11,.92);--hc:#fff;--hl:#2c2c2c;--hh:#fff;--hhc:#0b0b0b}
+.hnav{display:flex;align-items:stretch;justify-self:start;margin-left:calc(var(--ins)*-1)}
+.hbrand{display:flex;align-items:center;justify-content:center;padding:0 calc(var(--g)*.2);color:var(--orange)}
+.hinfo{display:flex;align-items:center;justify-content:flex-end;gap:calc(var(--g)*.16);justify-self:end}
+.hbrand .mk{width:calc(var(--g)*.13);min-width:15px;max-width:22px;height:auto;display:block;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.hbrand:hover .mk{transform:rotate(90deg) scale(1.15)}
+/* liens : numéro + libellé qui défile au survol, trait orange sous la section en cours */
+.hnav a{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;overflow:hidden;padding:0 calc(var(--g)*.13);
+  font-size:clamp(9.5px,.72vw,11px);letter-spacing:.07em;text-transform:uppercase;font-weight:500;white-space:nowrap;transition:background .25s,color .25s}
+.hnav a .n{color:var(--orange);font-size:.85em;font-weight:500;opacity:.9}
+.hnav a .t{display:block;height:1.25em;line-height:1.25em;overflow:hidden}
+.hnav a .t b{display:block;font-weight:500;transition:transform .45s cubic-bezier(.16,1,.3,1)}
+.hnav a:hover{background:var(--hh);color:var(--hhc)}
+.hnav a:hover .t b{transform:translateY(-100%)}
+.hnav a::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--orange);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.16,1,.3,1)}
+.hnav a.act::after{transform:scaleX(1)}
+.hinfo>*{display:flex;align-items:center;gap:7px;font-size:clamp(9.5px,.72vw,11px);letter-spacing:.07em;text-transform:uppercase;font-weight:500;white-space:nowrap}
+.hinfo .hs{width:11px;height:11px;color:var(--orange);flex:none}
+.hinfo .clock b{font-weight:500}
+@media (max-width:900px){.hnav a{padding:0 12px}.hnav a .n{display:none}.hinfo,.hbrand{display:none}.top{height:42px;grid-template-columns:1fr}}
+
+/* tagline Oracle : logo fixe à la place du point */
+.tagline .tg{width:14px;height:14px;display:block;flex:none}
+
+/* ---------- boutons carrés ---------- */
+.pill{border-radius:0;gap:28px;padding:0 0 0 18px;height:44px;align-items:center;background:var(--paper)}
+.pill .dot{width:42px;height:42px;border-radius:0;font-size:13px}
+.pill:hover .dot{transform:none}
+.btn{border-radius:0}
+
+/* ---------- héros : les deux blocs de texte sont calés sur la grille (8 colonnes) ----------
+   à gauche dès le 1er trait + une marge, à droite sur la 7e colonne, et le bas du texte repose sur un trait horizontal */
+@media (min-width:901px){
+  .hero .foot,.fhero .foot{left:0;right:0;bottom:calc(var(--gb,0px) + var(--g)*.22);display:block;height:0;padding:0}
+  .foot .fl{position:absolute;left:calc(var(--g)*.22);bottom:0;width:calc(var(--g)*5.5)}
+  .foot .fr{position:absolute;left:calc(var(--g)*6 + var(--g)*.22);bottom:0;width:calc(var(--g)*2 - var(--g)*.44);display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+  .foot .fr p{max-width:none}
+}
+.hero .foot h1,.fhero .foot h1{max-width:none}
+
+/* ---------- accueil, introduction : mêmes colonnes que les cartes juste dessous (4 colonnes, marge de 22px) ---------- */
+#groupe .intro{grid-template-columns:repeat(4,1fr);gap:0;padding:calc(var(--g)*.9) 0 calc(var(--g)*.9)}
+#groupe .intro h2{grid-column:1/3;padding:0 22px;font-size:clamp(40px,4.6vw,80px)}
+#groupe .intro .r{grid-column:3/5;padding:12px 22px 0}
+#groupe .intro .r p{max-width:340px}
+@media (max-width:900px){#groupe .intro{grid-template-columns:1fr;padding:90px var(--pad)}#groupe .intro h2,#groupe .intro .r{grid-column:auto;padding:0}}
+
+/* ---------- logo des filiales dans les cartes : il tient dans la zone blanche (la moitié gauche moins la marge) ---------- */
+.sub h3.sublogo{max-width:calc(50% - 28px);margin:0 0 16px}
+.sub h3.sublogo .logo{display:block;width:100%;max-width:210px;height:auto}
+.sub h3.sublogo .logo svg{width:100%;height:auto;display:block}
+
+/* ---------- valeurs : toutes visibles à l'arrivée, on choisit au survol ---------- */
+.values{height:auto;display:block;padding:0}
+.vpin{position:relative;top:auto;height:auto;min-height:100vh;overflow:visible;padding:calc(var(--g)*.7) var(--pad)}
+.values .l{padding:0;align-self:start;position:sticky;top:calc(var(--g)*.9)}
+.vlist{border-top:1px solid var(--line)}
+.vlist li{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:baseline;cursor:pointer;border-bottom:1px solid var(--line);padding:14px 0 16px;outline:none}
+.vlist li .vn{color:#bdb9b3;transition:color .3s}
+.vlist li.on .vn{color:var(--orange)}
+.vlist li.on{border-bottom-color:var(--ink)}
+.vlist li h4{font-size:clamp(26px,2.9vw,46px)}
+.vlist li p{max-height:0;overflow:hidden;opacity:0;margin-top:0}
+.vlist li.on p{max-height:80px;opacity:1;margin-top:8px}
+@media (max-width:900px){.values .l{position:static}.vpin{grid-template-columns:1fr}}
+
+/* ---------- curseur : un point orange, toujours ; au clic il s'anime en logo ---------- */
+.cur-dot{transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .25s}
+.cur-logo{left:-20px;top:-20px;width:40px;height:40px;clip-path:circle(0px at 50% 50%);transition:clip-path .45s cubic-bezier(.16,1,.3,1)}
+.cur-logo svg{width:34px;transform:scale(.4) rotate(-120deg);transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.cur.dn .cur-dot{transform:scale(0);opacity:0}
+.cur.dn .cur-logo{clip-path:circle(20px at 50% 50%)}
+.cur.dn .cur-logo svg{transform:scale(1) rotate(0)}
+.cur.hov .cur-logo{clip-path:circle(0px at 50% 50%)}
+.cur.hov .cur-dot{transform:none;opacity:1}
+.cur.dn.hov .cur-dot{transform:scale(0);opacity:0}
+.cur.dn.hov .cur-logo{clip-path:circle(20px at 50% 50%)}
+.cur.dn.hov .cur-logo svg{transform:scale(1) rotate(0)}
+
+/* ---------- performance ---------- */
+.hero > img,.fhero > img{will-change:auto}
+.grid-fx span.on::after{will-change:backdrop-filter}
+
+.hnav[data-tone=glass],.hbrand[data-tone=glass],.hinfo[data-tone=glass],.hnav[data-tone=lightglass],.hbrand[data-tone=lightglass],.hinfo[data-tone=lightglass]{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+
+
+/* =====================================================================
+   v0.6
+   ===================================================================== */
+:root{--ins:22px}
+
+/* ---------- les deux blocs de texte sont posés sur la grille ----------
+   hero : sa hauteur est un nombre entier de cases (site.js), donc le bas du hero est un trait de la grille.
+   À gauche le texte part du 1er trait, à droite du 7e (6 cases), avec la même marge de 22px que dans les cartes ;
+   les deux blocs reposent sur la même ligne, une marge au-dessus du dernier trait. */
+@media (min-width:901px){
+  .hero .foot,.fhero .foot{left:0;right:0;bottom:var(--ins);height:0}
+  .foot .fl{left:var(--ins);width:calc(var(--g)*5.6)}
+  .foot .fr{left:calc(var(--g)*6 + var(--ins));width:calc(var(--g)*2 - var(--ins)*2)}
+}
+/* introduction (accueil et filiales) : une rangée sous le hero, deux blocs sur les colonnes 1-2 et 3-4 des cartes (4 colonnes, marge de 22px) */
+.intro{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:var(--g) 0 var(--g)}
+.intro>:first-child,#groupe .intro h2{grid-column:1/3;padding:0 var(--ins)}
+.intro .r,#groupe .intro .r{grid-column:3/5;padding:8px var(--ins) 0;gap:28px}
+.intro .r p{max-width:380px}
+.intro .mini{max-width:420px}
+#groupe .intro{padding:var(--g) 0 calc(var(--g)*.8)}
+@media (max-width:900px){.intro,#groupe .intro{grid-template-columns:1fr;padding:90px var(--pad)}.intro>:first-child,.intro .r,#groupe .intro h2,#groupe .intro .r{grid-column:auto;padding:0}}
+
+/* ---------- valeurs : la liste ne bouge plus au survol, la description s'affiche à gauche, sous le numéro ---------- */
+.vlist li p{display:none}
+.vlist li{transition:none}
+.vlist li h4{transition:color .25s}
+.vdesc{max-width:340px;font-size:15px;line-height:1.5;min-height:6.5em;margin-top:6px;transition:opacity .14s}
+.vdesc.sw2{opacity:0}
+
+/* v0.6.1 : les deux blocs du hero sont remontés d'une rangée, dans la rangée au-dessus du dernier trait.
+   Le bloc de gauche est centré verticalement dans cette rangée, celui de droite repose sur sa marge basse. */
+@media (min-width:901px){
+  .hero .foot,.fhero .foot{bottom:var(--g);height:var(--g)}
+  .foot .fl{top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}
+  .foot .fr{bottom:var(--ins)}
+}
+
+/* =====================================================================
+   v0.7
+   ===================================================================== */
+/* boutons : plus de carré noir. Un simple cadre fin, le texte et la flèche ; au survol le cadre se remplit */
+.pill{gap:14px;padding:13px 20px;border-radius:0;background:transparent;border:1px solid var(--ink);color:var(--ink);transition:background .25s,color .25s,border-color .25s}
+.pill .dot,.pill:hover .dot{width:auto;height:auto;background:none;color:inherit;border-radius:0;font-size:inherit;display:inline;transform:none;transition:transform .25s}
+.pill:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pill:hover .dot{transform:translateX(3px)}
+.pill.dark,.pill.dark .dot{background:transparent;color:#fff}
+.pill.dark{border-color:#fff}
+.pill.dark:hover{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn{background:transparent;border-color:#fff;color:#fff}
+.btn.o{border-color:var(--orange)}
+.btn:hover{background:var(--orange);border-color:var(--orange);color:#fff}
+
+/* cartes des filiales : un peu moins hautes */
+.sub{min-height:316px;padding-bottom:26px}
+.sub .ico{height:112px;margin:30px 0 22px}
+.sub h3.sublogo{margin-bottom:12px}
+
+/* logo à côté de « Claude Oracle » : il bat doucement (échelle + lueur), sans clignoter */
+.hinfo .hs{transform-origin:50% 50%;animation:beat 2.6s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1);opacity:.82}14%{transform:scale(1.22);opacity:1}28%{transform:scale(1);opacity:.9}42%{transform:scale(1.12);opacity:1}60%{transform:scale(1);opacity:.82}}
+@media (prefers-reduced-motion:reduce){.hinfo .hs{animation:none}}
+
+/* section Oracle : une case de plus en hauteur, texte plus large et plus aéré */
+.oracle{min-height:calc(var(--gc,12.5vw)*5)}
+.otxt{width:calc(var(--gc,12.5vw)*3.8);padding:calc(var(--gc,12.5vw)*.6) calc(var(--gc,12.5vw)*.28) calc(var(--gc,12.5vw)*.32)}
+.otxt>*+*{margin-top:1.1em}
+@media (max-width:900px){.oracle{min-height:90vh}}
+
+/* v0.7.1 : vidéo de la section Histoire, carrée, sous le titre, collée en haut pendant le défilement de la frise */
+.time .tl{display:flex;flex-direction:column;gap:calc(var(--g,12.5vw)*.3);align-self:start;position:sticky;top:calc(var(--g,12.5vw)*.5)}
+.tvid{margin:0;width:100%;max-width:calc(var(--gc,12.5vw)*3);aspect-ratio:1/1;background:#0a0a0a;overflow:hidden}
+.tvid video{display:block;width:100%;height:100%;object-fit:cover}
+@media (max-width:900px){.time .tl{position:static}.tvid{max-width:none}}
+
+/* v0.7.2 : la vidéo d'Histoire (MOTION_1) est en 16:9, la boîte épouse son format */
+.tvid{aspect-ratio:16/9;max-width:none;background:#15151a}
+
+/* v0.7.3 : Histoire en fond noir (le logo orange sur fond transparent y ressort), vidéo grande en dessous sur toute la largeur */
+.time.dark{padding-bottom:0}
+.time.dark li{border-top-color:rgba(255,255,255,.16)}
+.time.dark li p{color:rgba(255,255,255,.82)}
+.time.dark li p strong{color:#fff}
+.time .tl{position:static}
+.tvid{grid-column:1/-1;aspect-ratio:16/9;width:calc(100% + var(--pad)*2);margin:calc(var(--g,12.5vw)*.4) calc(var(--pad)*-1) 0;max-width:none;background:transparent}
+.tvid video{object-fit:contain}
+
+/* v0.7.4 : bloc Oracle remonté sous la ligne orange (espacement fixe, plus proportionnel à la taille du titre) ; battement régulier du logo */
+.otxt>*+*{margin-top:0}
+.otxt{gap:calc(var(--gc,12.5vw)*.16)}
+.otxt h2 em{margin-top:10px}
+.hinfo .hs{animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.22);opacity:1}}
+
+/* v0.7.5 : le hero couvre toujours toute la fenêtre, même si la hauteur change après le chargement (plein écran, barre d'outils, zoom) */
+.hero{min-height:max(620px,100vh);min-height:max(620px,100dvh);background:#222}
+.fhero{min-height:max(640px,100vh);min-height:max(640px,100dvh)}
+
+/* v0.7.6 : le ciel clair de la nouvelle image passe derrière le texte de droite : légère ombre pour garder la lisibilité */
+.foot .fr,.foot .fr p{text-shadow:0 1px 14px rgba(0,0,0,.45)}
+
+/* v0.7.7 : plus de filet orange en haut et en bas de la bande noire des animations */
+.feature .rail{display:none}
+
+/* v0.7.8 : bloc Oracle centré verticalement dans sa section ; photo Build derrière l'animation du logo (la vidéo est transparente) */
+.oracle{align-items:center}
+.otxt{padding-top:calc(var(--gc,12.5vw)*.5);padding-bottom:calc(var(--gc,12.5vw)*.5)}
+.tvid{background:linear-gradient(rgba(8,8,8,.42),rgba(8,8,8,.42)),url(../img/villa.jpg) center/cover no-repeat}
+
+/* v0.7.9 : bloc Oracle redescendu à mi-chemin ; photo derrière l'animation retirée (réactivable : ajouter la classe "photo" à <figure class="tvid"> dans build.py) */
+.otxt{padding-top:calc(var(--gc,12.5vw)*1);padding-bottom:0}
+.tvid{background:transparent}
+.tvid.photo{background:linear-gradient(rgba(8,8,8,.42),rgba(8,8,8,.42)),url(../img/villa.jpg) center/cover no-repeat}

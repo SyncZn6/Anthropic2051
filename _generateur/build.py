@@ -5,6 +5,10 @@ Lancer : python3 build.py   → écrit ../index.html et ../filiales/*.html
 import os, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILD_APP = "https://claude.ai/artifact/15TCnoQZzWzJJTeigfrxev"
+# vidéo de la section Histoire (accueil) : pour changer de vidéo, remplacer ce fichier (même nom), aucun code à toucher
+HISTOIRE_VIDEO = "assets/video/histoire.mp4"   # repli (fond #0B0B0B incrusté)
+HISTOIRE_WEBM = "assets/video/histoire.webm"   # source principale : VP9 avec transparence
+HISTOIRE_POSTER = "assets/video/histoire-poster.jpg"
 
 AST = ("M1491.84,462.65l67.55-14.65q-.66-7.24-2.35-14.15l-60.35,11.56,40.7-50.4c-5.23-6.26-11.25-11.83-17.89-16.6l-41.75,51.71,11.91-66.1c-5.54-1.56-11.27-2.66-17.16-3.21l-7.37,74.4-33.47-69.48c-6.74,2.34-13.13,5.4-19.1,9.11l32.66,60.62-53.52-43.17c-4.24,4.7-8.01,9.82-11.26,15.28l66.97,47.07-80.01-7.42c-.31,3.15-.48,6.35-.48,9.59,0,4.86.37,9.64,1.07,14.31l80.14-7.5,15.66,15.78-15.48,72.67c4.91.77,9.93,1.18,15.06,1.18,3.23,0,6.42-.17,9.57-.48l-1.25-68.27,36.59,57.65c4.74-2.5,9.25-5.38,13.49-8.61l-31.39-47.1,43.92,35.69q2.86-3.11,5.44-6.47l-48.63-45,64.09,15.64c1.98-6.17,3.36-12.61,4.06-19.26L1491.84,462.65Z")
 import re as _re
@@ -27,33 +31,34 @@ def ico(k):
     import math
     P = []
     if k == "build":
-        def box(x, y, w, d, h):
-            # boîte isométrique
-            a = (x, y); b = (x + w, y + w * .5); c = (x + w - d, y + w * .5 + d * .5); e = (x - d, y + d * .5)
-            pts = lambda q: " ".join(f"{p[0]:.1f},{p[1]:.1f}" for p in q)
-            up = lambda p: (p[0], p[1] - h)
-            return (f'<polygon points="{pts([up(a), up(b), up(c), up(e)])}"/>'
-                    f'<polyline points="{pts([up(e), e, c, b, up(b)])}"/><line x1="{c[0]}" y1="{c[1]}" x2="{c[0]}" y2="{c[1]-h}"/>')
-        P.append(box(70, 70, 60, 40, 18)); P.append(box(74, 52, 46, 30, 26)); P.append(box(80, 26, 30, 20, 40))
-        for i in range(1, 6): P.append(f'<line x1="{60+i*4}" y1="{91-i*2+i*0}" x2="{60+i*4}" y2="{70}" stroke-dasharray="2 3"/>')
+        # une tour vue en isométrique : une dalle par étage, empilées, avec les trois arêtes visibles
+        w, h, n, gap, base = 46, 23, 6, 13, 96
+        top = base - (n - 1) * gap
+        P.append(f'<polygon points="{80-w},{top} 80,{top-h} {80+w},{top} 80,{top+h}"/>')
+        for i in range(n):
+            cy = top + i * gap
+            P.append(f'<polyline points="{80-w},{cy} 80,{cy+h} {80+w},{cy}"/>')
+        for x, y in [(80 - w, top), (80, top + h), (80 + w, top)]:
+            P.append(f'<line x1="{x}" y1="{y}" x2="{x}" y2="{y + (n - 1) * gap}"/>')
     elif k == "energy":
-        pts = " ".join(f"{x},{60 - 26*math.sin(x/160*math.pi*4):.1f}" for x in range(0, 161, 4))
-        P.append(f'<polyline points="{pts}"/>')
-        pts2 = " ".join(f"{x},{60 + 26*math.sin(x/160*math.pi*4):.1f}" for x in range(0, 161, 4))
-        P.append(f'<polyline points="{pts2}" stroke-dasharray="3 3"/>')
-        for x in range(10, 160, 20): P.append(f'<circle cx="{x}" cy="60" r="7"/>')
+        # des arcs concentriques qui rayonnent depuis une ligne d'horizon : la source et ce qu'elle alimente
+        for i in range(6):
+            r = 10 + i * 12
+            P.append(f'<path d="M{80-r} 96 A{r} {r} 0 0 1 {80+r} 96"/>')
+        P.append('<line x1="6" y1="96" x2="154" y2="96"/><line x1="80" y1="96" x2="80" y2="26" stroke-dasharray="2 3"/>')
     elif k == "sports":
         for i in range(6): P.append(f'<rect x="{10+i*7}" y="{18+i*7}" width="{140-i*14}" height="{84-i*14}" rx="{42-i*7}"/>')
         P.append('<line x1="80" y1="18" x2="80" y2="60"/>')
     elif k == "engineering":
-        P.append('<rect x="50" y="30" width="60" height="60" rx="4"/><rect x="64" y="44" width="32" height="32"/>')
+        # une puce : des carrés emboîtés, des broches sur le pourtour
+        for i in range(5):
+            z = 80 - i * 16
+            P.append(f'<rect x="{80 - z/2}" y="{60 - z/2}" width="{z}" height="{z}" rx="0"/>')
         for i in range(6):
-            P.append(f'<line x1="{55+i*10}" y1="30" x2="{55+i*10}" y2="18"/><line x1="{55+i*10}" y1="90" x2="{55+i*10}" y2="102"/>'
-                     f'<line x1="50" y1="{35+i*10}" x2="38" y2="{35+i*10}"/><line x1="110" y1="{35+i*10}" x2="122" y2="{35+i*10}"/>')
-        P.append('<line x1="64" y1="44" x2="96" y2="76" stroke-dasharray="2 2"/><line x1="96" y1="44" x2="64" y2="76" stroke-dasharray="2 2"/><circle cx="80" cy="60" r="5"/>')
-        for x, y in [(8, 24), (8, 60), (8, 96), (152, 40), (152, 80)]:
-            P.append(f'<circle cx="{x}" cy="{y}" r="4"/>')
-        P.append('<polyline points="12,24 26,24 26,35 38,35" /><polyline points="12,96 26,96 26,85 38,85"/><line x1="12" y1="60" x2="38" y2="65"/><polyline points="148,40 134,40 134,45 122,45"/><polyline points="148,80 134,80 134,75 122,75"/>')
+            t = 52 + i * 11.2
+            P.append(f'<line x1="{t:.1f}" y1="20" x2="{t:.1f}" y2="9"/><line x1="{t:.1f}" y1="100" x2="{t:.1f}" y2="111"/>')
+            u = 32 + i * 11.2
+            P.append(f'<line x1="40" y1="{u:.1f}" x2="29" y2="{u:.1f}"/><line x1="120" y1="{u:.1f}" x2="131" y2="{u:.1f}"/>')
     elif k == "space":
         P.append('<circle cx="80" cy="60" r="26"/><circle cx="80" cy="60" r="26" stroke-dasharray="1 3" transform="scale(1 .3) translate(0 140)"/>')
         P.append('<ellipse cx="80" cy="60" rx="74" ry="20" transform="rotate(-18 80 60)"/><ellipse cx="80" cy="60" rx="56" ry="44" transform="rotate(30 80 60)" stroke-dasharray="3 3"/>')
@@ -78,15 +83,15 @@ def ico(k):
 # ---------- contenu (fictif, 2051) ----------
 F = [
  dict(k="build", model="Claude Oracle 6.2", name="Build", field="build", img="villa.jpg",
-  short="Votre terrain, ses dimensions, et des centaines de bâtiments possibles en quelques secondes.",
-  h1=("Votre terrain.", "Mille bâtiments possibles."),
-  lead="Avec Stanza, son outil de conception procédurale, Anthropic Build conçoit des villas, des immeubles et des tours à partir des seules dimensions d'une parcelle.",
-  svc=[("Stanza", "Largeur, profondeur, recul, orientation : Stanza génère des volumes conformes et une fiche projet complète en quelques secondes."),
-       ("Programmes", "Villa, immeuble ou tour, du studio à 120 niveaux, avec toitures, végétation et services intégrés."),
-       ("Chantier robotisé", "Chaque projet validé est transmis aux unités de construction autonomes de la filiale.")],
+  short="Stanza, le logiciel d'architecture et de construction qui conçoit tout : du terrain au quartier, du pont au barrage.",
+  h1=("Un terrain.", "Tout ce qui s'y construit."),
+  lead="Stanza est le logiciel de construction et d'architecture d'Anthropic Build. Il fait tout et conçoit tout : villas, immeubles, tours, quartiers entiers et ouvrages d'art, de l'esquisse aux plans cotés et chiffrés.",
+  svc=[("Stanza", "Saisissez les dimensions d'un terrain : tout est généré, coté et chiffré, en quelques secondes."),
+       ("Du bâtiment à la ville", "Villa, immeuble, tour jusqu'à 120 niveaux, quartier entier, avec toitures, végétation et réseaux."),
+       ("Ouvrages d'art", "Ponts, viaducs, barrages et tunnels, jusqu'à 2,4 km d'ouvrage, conçus par le même logiciel.")],
   nums=[("1,2", "M", "logements conçus"), ("38", "", "pays équipés"), ("−64", "%", "carbone par m²"), ("90", "s", "terrain → esquisse")],
   quote=("Nous ne dessinons plus un bâtiment. Nous dessinons les règles qui en font naître mille, et nous choisissons ensemble.", "Direction de la conception, Anthropic Build")),
- dict(k="energy", model="Claude Oracle 6.2", name="Energy", field="energy",
+ dict(k="energy", model="Claude Oracle 6.2", name="Energy", field="energy", cx=4.6, opos=' style="object-position:63% 50%"',
   short="Des réseaux électriques qui s'équilibrent seuls, du toit solaire à la centrale de fusion.",
   h1=("L'énergie,", "pilotée au watt près."),
   lead="Anthropic Energy prévoit, stocke et distribue l'électricité de 400 millions de foyers en temps réel, sans gaspillage.",
@@ -95,7 +100,7 @@ F = [
        ("Stockage saisonnier", "L'été finance l'hiver : batteries, hydrogène et chaleur sous terre.")],
   nums=[("400", "M", "foyers raccordés"), ("100", "%", "renouvelable"), ("−31", "%", "pertes réseau"), ("12", "", "réacteurs suivis")],
   quote=("La meilleure centrale est celle qu'on n'a pas besoin de construire.", "Anthropic Energy")),
- dict(k="sports", model="Claude Lagos 4.1", name="Sports", field="sports", img="cycliste.jpg", light=True,
+ dict(k="sports", model="Claude Lagos 4.1", name="Sports", field="sports",
   short="Un entraîneur qui connaît votre corps mieux qu'un chronomètre, et qui sait quand vous dire de ralentir.",
   h1=("Aller plus loin,", "sans se blesser."),
   lead="Anthropic Sports accompagne les athlètes, des clubs amateurs aux Jeux, avec une préparation qui s'adapte chaque jour.",
@@ -104,7 +109,7 @@ F = [
        ("Stades vivants", "Gestion des flux, de l'énergie et du confort des enceintes sportives.")],
   nums=[("27", "M", "athlètes suivis"), ("−42", "%", "blessures"), ("2048", "", "Jeux partenaires"), ("24/7", "", "accompagnement")],
   quote=("Le record ne vaut rien si le corps ne suit plus le lendemain.", "Anthropic Sports")),
- dict(k="engineering", name="Engineering", field="neural", model="Claude Oracle 6.2",
+ dict(k="engineering", name="Engineering", field="chip", model="Claude Oracle 6.2",
   short="Les laboratoires du groupe : les modèles Claude, les puces qui les font tourner, et la recherche qui les rend sûrs.",
   h1=("L'intelligence du groupe,", "conçue et comprise ici."),
   lead="Anthropic Engineering conçoit les modèles Claude Lagos et Claude Oracle, les puces et les centres de calcul du groupe, et vérifie qu'on comprend ce qu'ils font.",
@@ -157,17 +162,18 @@ def head(title, depth, solid=False):
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="Concept fictif d'exercice scolaire : le groupe Anthropic imaginé en 2051. Non affilié à Anthropic.">
-<link rel="stylesheet" href="{p}assets/css/site.css"></head><body{' data-solid="1"' if solid else ''}>"""
+<script>try{{var n=performance.getEntriesByType("navigation")[0];if(sessionStorage.getItem("tz-pt")||(n&&n.type==="back_forward"))document.documentElement.classList.add("pt-cover")}}catch(e){{}}</script>
+<link rel="icon" type="image/svg+xml" href="{p}assets/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="{p}assets/favicon-32.png"><link rel="apple-touch-icon" href="{p}assets/apple-touch-icon.png"><meta name="theme-color" content="#F1EFEC"><link rel="stylesheet" href="{p}assets/css/site.css"></head><body{' data-solid="1"' if solid else ''}>"""
 
 def topbar(depth, dark=True):
     p = "../" * depth
     nav = [("Filiales", "filiales"), ("Modèles", "modeles"), ("Valeurs", "valeurs"), ("Histoire", "histoire")]
-    links = "".join(f'<a href="{p}index.html#{h}"><span>{t}</span></a>' for t, h in nav)
+    links = "".join(f'<a href="{p}index.html#{h}" data-spy="{h}"><span class="n">0{i+1}</span><span class="t"><b>{t}</b><b aria-hidden="true">{t}</b></span></a>' for i, (t, h) in enumerate(nav))
     return f"""
 <header class="top {'on-dark' if dark else ''}">
-  <nav class="left">{links}</nav>
-  <a class="brand" href="{p}index.html" aria-label="Anthropic, accueil">{star("mk")}</a>
-  <div class="right"><span class="powered cap">Claude Oracle 6.2 <i></i></span><span class="clock cap"></span></div>
+  <nav class="hnav" aria-label="Navigation principale">{links}</nav>
+  <a class="hbrand" href="{p}index.html" aria-label="Anthropic, accueil">{star("mk")}</a>
+  <div class="hinfo"><span class="hmodel">{star("hs")}<span>Claude Oracle 6.2</span></span><span class="clock"></span></div>
 </header>
 """
 
@@ -180,17 +186,22 @@ def footer(depth):
       <form class="news" onsubmit="return false"><input placeholder="votre adresse" aria-label="adresse"><button class="cap" style="background:none;border:0;color:#fff;cursor:pointer">S'inscrire →</button></form></div>
     <div><h5>Filiales</h5><ul>{"".join(f'<li><a href="{p}filiales/{f["k"]}.html">{f["name"]}</a></li>' for f in F[:4])}</ul></div>
     <div><h5>&nbsp;</h5><ul>{"".join(f'<li><a href="{p}filiales/{f["k"]}.html">{f["name"]}</a></li>' for f in F[4:])}</ul></div>
-    <div><h5>Groupe</h5><ul><li><a href="{p}index.html#groupe">Mission</a></li><li><a href="{p}index.html#valeurs">Valeurs</a></li><li><a href="{p}index.html#histoire">Histoire</a></li><li><a href="{p}index.html#modeles">Claude Lagos & Oracle</a></li><li><a href="{BUILD_APP}" target="_blank">Stanza ↗</a></li></ul></div>
+    <div><h5>Groupe</h5><ul><li><a href="{p}index.html#groupe">Mission</a></li><li><a href="{p}index.html#valeurs">Valeurs</a></li><li><a href="{p}index.html#histoire">Histoire</a></li><li><a href="{p}index.html#modeles">Claude Lagos & Oracle</a></li><li><a href="{p}stanza/index.html">Stanza</a></li></ul></div>
   </div>
   <a class="big" href="{p}index.html">{logo()}</a>
   <div class="legal"><span>© 2051 Anthropic Group · Paris · San Francisco · Lagos · Séoul · <span class="pw">site généré et maintenu avec Claude Oracle 6.2</span></span><span class="fict">Concept fictif réalisé pour un exercice scolaire · non affilié à Anthropic</span></div>
 </footer>
-<script src="{p}assets/js/site.js"></script></body></html>"""
+<script src="{p}assets/js/lenis.min.js"></script><script src="{p}assets/js/smoothscroll.js"></script><script src="{p}assets/js/site.js"></script></body></html>"""
+
+def imgof(f):
+    for ext in ("jpg", "jpeg", "png", "webp"):
+        if os.path.exists(os.path.join(ROOT, "assets", "img", f"{f['k']}.{ext}")): return f"{f['k']}.{ext}"
+    return f.get("img") or "villa.jpg"
 
 def index():
     subs = "".join(f"""
     <a class="sub reveal" href="filiales/{f['k']}.html"><span class="n">{f['n']}</span><div class="ico">{ico(f['k'])}</div>
-      <h3 class="sublogo">{logo(sub=f['name'].lower(), h="58px")}</h3><p>{f['short']}</p><span class="go cap">Découvrir →</span></a>""" for f in F)
+      <h3 class="sublogo">{logo(sub=f['name'].lower())}</h3><p>{f['short']}</p><span class="go cap">Découvrir →</span><div class="ph" aria-hidden="true"><img src="assets/img/{imgof(f)}" alt="" loading="lazy"{f.get("opos","")}></div></a>""" for f in F)
     # valeurs d'Anthropic (anthropic.com/company), adaptées au groupe en 2051
     vals = [("Agir pour le bien commun.", "Décider pour le bien de l'humanité sur le long terme, même quand il faut oser. Huit filiales, une seule boussole."),
             ("Tenir la lumière et l'ombre.", "Regarder en face les risques comme les bienfaits de l'IA, et préparer les deux, dans chaque ville, chaque réseau, chaque soin."),
@@ -199,21 +210,20 @@ def index():
             ("Faire la chose simple qui marche.", "Choisir la solution la plus simple qui fonctionne. L'impact compte plus que la prouesse."),
             ("Utile, honnête, inoffensive.", "Parler franchement et avec bienveillance, dire ce que l'on sait et ce que l'on ignore, ne jamais nuire."),
             ("La mission d'abord.", "La mission guide chaque décision, et chacun des 214 000 collaborateurs en est responsable.")]
-    vl = "".join(f'<li{" class=on" if i==0 else ""}><span class="vn cap">0{i+1}</span><div><h4>{t}</h4><p>{d}</p></div></li>' for i, (t, d) in enumerate(vals))
+    vl = "".join(f'<li tabindex="0"><span class="vn cap">0{i+1}</span><div><h4>{t}</h4><p>{d}</p></div></li>' for i, (t, d) in enumerate(vals))
     return head("Anthropic · 2051", 0) + topbar(0) + f"""
 <section class="hero" data-dark>
   <img src="assets/img/villa.jpg" alt="Villa en verre posée sur une colline au coucher du soleil">
-  <div class="grid-fx" data-cols="9" data-n="3" data-fixed="22,32,41"></div>
+  <div class="grid-fx" data-cols="8" data-n="3" data-fixed="20,29,37"></div>
   <div class="mark" style="left:13.8%;top:21%;height:clamp(60px,9vw,140px)">{logo(h="100%")}</div>
-  <div class="foot"><div><span class="cap pw-hero">Propulsé par Claude Oracle 6.2</span><h1 class="display">L'intelligence qui construit le monde réel.</h1></div>
-    <div style="display:flex;flex-direction:column;gap:18px;align-items:flex-end"><p>En 2051, le groupe Anthropic réunit huit filiales autour d'une même recherche : une IA sûre, utile et honnête.</p><span class="scroll-hint cap"><i></i>Défiler</span></div></div>
+  <div class="foot"><div class="fl"><span class="cap pw-hero">Propulsé par Claude Oracle 6.2</span><h1 class="display">L'intelligence qui construit le monde réel.</h1></div>
+    <div class="fr"><p>En 2051, le groupe Anthropic réunit huit filiales autour d'une même recherche : une IA sûre, utile et honnête.</p><span class="scroll-hint cap"><i></i>Défiler</span></div></div>
 </section>
 
 <section id="groupe">
   <div class="intro">
     <h2 class="display reveal">Une intelligence.<br>Huit façons de servir le monde.</h2>
-    <div class="r reveal"><p>Nous ne vendons pas de l'intelligence artificielle. Nous construisons, soignons, transportons et éclairons, avec elle, et sous le contrôle de celles et ceux qu'elle sert.</p>
-      <a class="pill" href="#filiales">Nos filiales <span class="dot">↘</span></a></div>
+    <div class="r reveal"><p>Nous ne vendons pas de l'intelligence artificielle. Nous construisons, soignons, transportons et éclairons, avec elle, et sous le contrôle de celles et ceux qu'elle sert.</p></div>
   </div>
   <div class="tag cap" id="filiales"><span>/ Filiales</span><span class="mute">008</span></div>
   <div class="subs">{subs}</div>
@@ -224,7 +234,7 @@ def index():
   <div class="oracle">
     <canvas class="field" data-field="oracle" data-ox=".72" data-oy=".5" data-scale=".42"></canvas>
     <div class="otxt">
-      <span class="cap tagline"><i></i>Disponible pour les huit filiales · version 6.2</span>
+      <span class="cap tagline">{star("tg")}Disponible pour les huit filiales · version 6.2</span>
       <h2>Claude Oracle<em>Le jour où l'IA a compris le monde entier.</em></h2>
       <p>En 2047, Claude Oracle devient le premier modèle capable de raisonner sur des systèmes entiers à la fois : un réseau électrique continental, une ville de dix millions d'habitants, un génome, une économie. Il simule, compare, explique, puis laisse des humains décider. Aucune invention depuis Internet n'a autant changé la façon dont le monde se construit.</p>
       <div class="specs"><span><b>1 s</b>pour simuler une ville entière</span><span><b>×1 000</b>par rapport aux modèles de 2040</span><span><b>100 %</b>des raisonnements lisibles</span></div>
@@ -238,9 +248,10 @@ def index():
 </section>
 
 <section class="values" id="valeurs">
-  <div class="l"><span class="cap mute">/ Valeurs</span><div class="vbig"><b class="vcount">01</b><span class="mute">/07</span></div>
-    <p class="lead">Les valeurs d'Anthropic depuis ses débuts, adaptées à un groupe qui construit, soigne et transporte en 2051.</p></div>
-  <div><ul class="vlist">{vl}</ul></div>
+  <div class="vpin">
+    <div class="l"><span class="cap mute">/ Valeurs</span><div class="vbig"><b class="vcount">01</b><span class="mute">/07</span></div><p class="vdesc" aria-live="polite"></p></div>
+    <div><ul class="vlist">{vl}</ul></div>
+  </div>
 </section>
 
 <section style="padding-top:120px">
@@ -251,8 +262,8 @@ def index():
     <div class="reveal"><span class="cap mute">Décisions</span><b>0</b>sans contrôle humain</div></div>
 </section>
 
-<section class="time" id="histoire">
-  <div><h2 class="display">Trente ans<br><span class="serif" style="font-weight:300">d'une même idée.</span></h2></div>
+<section class="time dark" id="histoire" data-dark>
+  <div class="tl"><h2 class="display">Trente ans<br><span class="serif" style="font-weight:300">d'une même idée.</span></h2></div>
   <ol>
     <li class="reveal"><b>2021</b><p>Fondation. Une équipe de recherche consacrée à la sécurité de l'intelligence artificielle.</p></li>
     <li class="reveal"><b>2033</b><p>Création d'Anthropic Energy et d'Anthropic Health, premières filiales au contact du monde physique.</p></li>
@@ -262,31 +273,36 @@ def index():
     <li class="reveal big"><b class="o">2047</b><p><strong>Claude Oracle.</strong> Le premier modèle qui raisonne sur des systèmes entiers, du réseau électrique d'un continent à une ville de dix millions d'habitants. La plus grande révolution technologique depuis Internet, et la première dont chaque raisonnement peut être lu.</p></li>
     <li class="reveal"><b>2051</b><p>Claude Oracle 6.2. Huit filiales, une seule charte. Toutes les décisions restent entre des mains humaines.</p></li>
   </ol>
+  <figure class="tvid"><video poster="{HISTOIRE_POSTER}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="{HISTOIRE_WEBM}" type="video/webm"><source src="{HISTOIRE_VIDEO}" type="video/mp4"></video></figure>
 </section>
 """ + footer(0)
 
 def page(i):
     f = F[i]
-    img = f.get("img") or "villa.jpg"   # en attendant les images de Thomas : villa de Build
+    # image de la filiale : assets/img/<clé>.jpg|jpeg|png|webp si elle existe, sinon la villa de Build en attendant
+    img = f.get("img")
+    for ext in ("jpg", "jpeg", "png", "webp"):
+        if os.path.exists(os.path.join(ROOT, "assets", "img", f"{f['k']}.{ext}")): img = f"{f['k']}.{ext}"; break
+    img = img or "villa.jpg"
     light = f.get("light")
-    grid = f'<div class="grid-fx{" darkline" if light else ""}" data-cols="9" data-n="3" data-fixed="22,32,41"></div>'
-    cta = (f'<a class="pill" href="{BUILD_APP}" target="_blank">Ouvrir Stanza <span class="dot">↗</span></a>' if f["k"] == "build"
+    grid = f'<div class="grid-fx{" darkline" if light else ""}" data-cols="8" data-n="3" data-fixed="20,29,37"></div>'
+    cta = (f'<a class="pill" href="../stanza/index.html">Ouvrir Stanza <span class="dot">↗</span></a>' if f["k"] == "build"
            else '<a class="pill" href="../index.html#filiales">Toutes les filiales <span class="dot">‹</span></a>')
-    btn = (f'<div class="btns"><a class="btn o" href="{BUILD_APP}" target="_blank">Ouvrir Stanza ↗</a></div>' if f["k"] == "build" else "")
+    btn = (f'<div class="btns"><a class="btn o" href="../stanza/index.html">Ouvrir Stanza ↗</a></div>' if f["k"] == "build" else "")
     svc = "".join(f'<li><b>{t}</b><span>{d}</span></li>' for t, d in f["svc"])
     return head(f"Anthropic {f['name']} · 2051", 1, solid=bool(light)) + topbar(1, dark=not light) + f"""
 <section class="fhero{' light' if light else ''}"{'' if light else ' data-dark'}>
   <img src="../assets/img/{img}" alt="">
   {grid}
-  <div class="mark" style="left:13.8%;top:21%;height:clamp(60px,8vw,130px);color:{'var(--orange)' if light else '#fff'}">{logo(sub=f['name'].lower(), h="100%")}</div>
-  <div class="foot"><h1 class="display">{f['h1'][0]}<em>{f['h1'][1]}</em></h1><div style="display:flex;flex-direction:column;gap:16px;align-items:flex-end"><span class="cap">Filiale {f['n']} · <span class="pw">propulsé par {f['model']}</span></span><span class="scroll-hint cap"><i></i>Défiler</span></div></div>
+  <div class="mark" data-cx="{f.get('cx', 2.5)}" style="left:13.8%;top:21%;height:clamp(60px,8vw,130px);color:{'var(--orange)' if light else '#fff'}">{logo(sub=f['name'].lower(), h="100%")}</div>
+  <div class="foot"><div class="fl"><h1 class="display">{f['h1'][0]}<em>{f['h1'][1]}</em></h1></div><div class="fr"><span class="cap">Filiale {f['n']} · <span class="pw">propulsé par {f['model']}</span></span><span class="scroll-hint cap"><i></i>Défiler</span></div></div>
 </section>
 <section class="intro">
-  <div><span class="cap mute" style="display:block;margin-bottom:28px">/ Anthropic {f['name']}</span><h2 class="display reveal" style="font-size:clamp(36px,4.2vw,70px)">{f['short']}</h2></div>
+  <div><span class="cap mute" style="display:block;margin-bottom:28px">/ Anthropic {f['name']}</span><h2 class="display reveal" style="font-size:clamp(30px,3.4vw,54px)">{f['short']}</h2></div>
   <div class="r reveal"><p>{f['lead']}</p><ul class="mini">{svc}</ul>{cta}</div>
 </section>
 <section class="feature dark" data-dark>
-  <canvas class="field" data-field="{f['field']}" data-ox=".64" data-oy=".52" data-scale=".38"></canvas><div class="rail"></div>
+  <canvas class="field" data-field="{f['field']}" data-ox=".64" data-oy=".52" data-scale=".38"></canvas>
   <div class="t"><span class="cap" style="color:#888">/ {('Stanza · ' if f['k']=='build' else '')+'Système'} · {f['model']}</span><span class="cap" style="color:#888">passez la souris dans les points</span></div><div></div>
   <div class="b"><h2>{f['h1'][0]}<em>{f['h1'][1]}</em></h2>{btn}</div>
 </section>
