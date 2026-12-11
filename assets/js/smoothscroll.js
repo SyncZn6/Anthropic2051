@@ -8,9 +8,10 @@
   var sobre = window.matchMedia('(prefers-reduced-motion: reduce)');
   if (mobile.matches || sobre.matches) return;
   var lenis = new window.Lenis({
-    duration: 0.65,
+    duration: 0.38,
     easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); },
     smoothWheel: true,
+    wheelMultiplier: 1,
     anchors: true
   });
   window.lenis = lenis;

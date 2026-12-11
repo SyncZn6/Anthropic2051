@@ -1,0 +1,24 @@
+<section class="mp" data-mp>
+  <div class="so-top"><div class="crumbs cap"><a href="mobility.html">Anthropic Mobility</a><span class="mute">/</span><span class="mute">Trajet</span></div><span class="cap so-on">@@STAR@@Tous modes · réservation immédiate</span></div>
+  <div class="sx-head so-h"><div><span class="cap mute">/ Planificateur</span><h1 class="display">D'ici à là-bas.<em>Tous les modes, comparés.</em></h1></div>
+    <p>Choisissez deux villes. Chaque compagnie propose son trajet, avec sa durée porte à porte, son prix et son empreinte carbone. Vous réservez en un clic.</p></div>
+  <div class="mp-form" data-dark>
+    <label class="mp-f"><span class="cap mute">Départ</span><select data-f="from"></select></label>
+    <button type="button" class="mp-sw" data-swap aria-label="Inverser départ et arrivée">⇄</button>
+    <label class="mp-f"><span class="cap mute">Arrivée</span><select data-f="to"></select></label>
+    <label class="mp-f"><span class="cap mute">Date</span><input type="date" data-f="date"></label>
+    <div class="mp-f"><span class="cap mute">Voyageurs</span><div class="mp-pax"><button type="button" data-pax="-1" aria-label="Moins">−</button><b data-f="pax">1</b><button type="button" data-pax="1" aria-label="Plus">+</button></div></div>
+    <div class="mp-f"><span class="cap mute">Classe</span><div class="mp-cl cap"><button type="button" class="on" data-cl="1">Éco</button><button type="button" data-cl="1.5">Confort</button><button type="button" data-cl="2.4">Première</button></div></div>
+  </div>
+  <div class="mp-body">
+    <div class="mp-list" data-dark><div class="mp-sort cap"><span class="mute">Trier</span><button type="button" class="on" data-s="t">Plus rapide</button><button type="button" data-s="p">Moins cher</button><button type="button" data-s="c">Plus vert</button></div>
+      <p class="mp-sum cap mute"></p><ul class="mp-res"></ul></div>
+    <div class="mp-map" data-dark><canvas aria-label="Carte du trajet"></canvas><div class="mp-leg cap"><span class="mp-km"></span><span class="mp-co2"></span></div></div>
+  </div>
+  <section class="sm-mine mb-mine" data-mb-mine hidden><h4 class="cap"><i>/</i> Mes réservations</h4><ul></ul></section>
+  <div class="sm-modal" data-mb-modal hidden role="dialog" aria-modal="true" aria-label="Réservation confirmée"><div class="sm-tk">
+    <span class="cap mute">Réservation confirmée</span><h3 class="display">Bon<em>voyage.</em></h3>
+    <dl class="cap"><div><dt class="mute">Référence</dt><dd data-tk="ref"></dd></div><div><dt class="mute">Trajet</dt><dd data-tk="mis"></dd></div><div><dt class="mute">Compagnie</dt><dd data-tk="veh"></dd></div><div><dt class="mute">Départ</dt><dd data-tk="date"></dd></div><div><dt class="mute">Prix</dt><dd data-tk="cost"></dd></div></dl>
+    <div class="sm-tk-b"><button type="button" class="sx-btn dk" data-close>Fermer</button></div>
+  </div></div>
+</section>

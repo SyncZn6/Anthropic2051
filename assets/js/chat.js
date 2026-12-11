@@ -8,6 +8,10 @@
   const ROOT=me?me.slice(0,me.lastIndexOf('assets/js/')):'';
   const page=f=>ROOT+'filiales/'+f+'.html';
   const STORE='a51-chat';
+  /* langue du site (Profil > Mes préférences) : les réponses, écrites en français, sont traduites à l'affichage par A51.t (dictionnaires de langues.js) ;
+     les questions posées dans une autre langue passent par ALIAS, qui les ramène aux mots-clés français de KB et TALK. */
+  const A5=window.A51,LG=A5&&A5.lang?A5.lang():'fr',FR=LG==='fr',TR=(s,v)=>A5&&A5.t?A5.t(s,v):s;
+  const LOCALE={fr:'fr-FR',en:'en-GB',es:'es-ES',zh:'zh-CN',ja:'ja-JP',ru:'ru-RU'}[LG]||'fr-FR';
   const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ------------------------------------------------------------ base de réponses (tout vient du contenu du site) */
@@ -123,9 +127,9 @@
     {k:/sens de la vie|pourquoi (on est|sommes[- ]nous) la|\b42\b|la reponse a tout|que faire de sa vie|existence|philosophie/,
      a:["Une grande question. La réponse officielle est 42, mais je n'ai pas de source. Mon meilleur conseil : être curieux et gentil.","Je ne suis pas qualifié, je n'ai que quelques centaines de phrases. Je dirais : comprendre, construire, partager."]},
     {k:/quelle heure|il est quelle heure|l'heure|heure (est[- ]il|qu'il est)/,
-     f:()=>"Il est "+pad(new Date().getHours())+" h "+pad(new Date().getMinutes())+", en ce jour de 2051."},
+     f:()=>FR?"Il est "+pad(new Date().getHours())+" h "+pad(new Date().getMinutes())+", en ce jour de 2051.":TR('Il est {h}, en ce jour de {y}.',{h:new Date().toLocaleTimeString(LOCALE,{hour:'2-digit',minute:'2-digit'}),y:2051})},
     {k:/quel jour|on est quel jour|la date|quelle date|aujourd'hui|c'est quand/,
-     f:()=>{const d=new Date();const j=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][d.getDay()];const m=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][d.getMonth()];return "Nous sommes le "+j+" "+d.getDate()+" "+m+" 2051."}},
+     f:()=>{const d=new Date();const j=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][d.getDay()];const m=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][d.getMonth()];if(!FR){d.setFullYear(2051);return TR('Nous sommes le {d}.',{d:d.toLocaleDateString(LOCALE,{weekday:'long',day:'numeric',month:'long',year:'numeric'})})}return "Nous sommes le "+j+" "+d.getDate()+" "+m+" 2051."}},
     {k:/meteo|il fait (beau|chaud|froid|quel temps)|quel temps|la pluie|il pleut|soleil|temperature dehors|neige/,
      a:["Je n'ai pas de fenêtre. Je sais seulement qu'à Anthropic Energy, on mesure la lumière du soleil au kilowatt près.","Je ne reçois pas la météo, mais si vous voulez savoir qui s'occupe de l'énergie du groupe, c'est Anthropic Energy."]},
     {k:/musique|chanson|chante|ecouter|spotify|rap\b|\brock\b|concert|playlist|\bfilm\b|\bserie\b|netflix|\bjeu\b|jeux video|\bjouer\b|fortnite|minecraft/,
@@ -169,12 +173,92 @@
   ];
   let lastTalk=-1;
   const pickOf=(a)=>{let i=Math.floor(Math.random()*a.length);if(a.length>1&&i===lastTalk)i=(i+1)%a.length;lastTalk=i;return a[i]};
+  /* questions en anglais, espagnol, chinois, japonais ou russe : [mots-clés français équivalents, motif, phrase entière seulement] */
+  const ALIAS=[
+    ['tu es vrai',/are you (a |an )?(real|human|bot|robot|ai\b)|real ai|is (this|it) real|\bfake\b|eres (un |una )?(ia|robot|humano|real)|ia de verdad|你是(真|机器人|人类|ai|人工智能)|真的ai|真人吗|本物|人間ですか|ロボット|(あなた|君)は(ai|人工知能)|ты (настоящ|робот|человек|бот|ии)|настоящий ии/],
+    ['merci',/thank|thx|gracias|谢谢|多谢|ありがと|спасибо|благодар/],
+    ['au revoir',/good ?bye|\bbye\b|see you|adios|hasta luego|再见|拜拜|さようなら|またね|じゃあね|пока|до свидания/],
+    ['ton nom',/your name|who are you|como te llamas|quien eres|你是谁|你叫什么|名字|名前|誰ですか|как тебя зовут|кто ты|тво[её] имя/],
+    ['aide',/\bhelp\b|what can you|ayuda|que puedes|帮助|帮忙|你能做什么|助けて|何ができ|ヘルプ|помощь|помоги|что ты умеешь/],
+    ['build',/construction|building|architect|construcc|edificio|建筑|建造|建設|建築|строитель|здани|архитект/],
+    ['energie',/energy|electric|\bpower\b|energia|electricidad|能源|电力|エネルギー|電力|энерг|электрич/],
+    ['sport',/sport|deporte|stadium|estadio|athlet|atleta|体育|运动|スポーツ|競技|спорт|стадион/],
+    ['ingenierie',/engineer|ingenier|\bchips?\b|工程|芯片|エンジニア|半導体|チップ|инженер|чип/],
+    ['espace',/\bspace\b|espacio|\bmoon\b|\bluna\b|satellite|satelite|太空|航天|月球|卫星|宇宙|月面|衛星|космос|космич|луна|спутник/],
+    ['banque',/\bbank|banco|money|dinero|\bloan|savings|ahorro|银行|贷款|储蓄|銀行|お金|ローン|貯金|банк|деньг|кредит|сбережен/],
+    ['mobilite',/mobility|transport|movilidad|\bcars?\b|\btrains?\b|\btren|shuttle|交通|出行|班车|モビリティ|電車|シャトル|транспорт|мобильн|поезд/],
+    ['sante',/health|salud|medic|doctor|hospital|健康|医疗|医生|医院|ヘルス|医療|病院|здоров|медиц|врач|больниц/],
+    ['oracle',/oracle|オラクル|оракул/],
+    ['modele',/\bmodels?\b|modelo|模型|モデル|модел|claude|клод|クロード/],
+    ['valeur',/\bvalues\b|principles|ethic|valores|principios|etica|价值|原则|伦理|価値|理念|倫理|ценност|принцип|этик/],
+    ['controle humain',/human control|replace (humans|people|jobs)|oversight|control humano|reemplaz|人类控制|取代人|替代人|人間の(管理|制御|監督)|置き換え|контроль человек|замен/],
+    ['chiffres',/how many|employees|figures|key numbers|cuantos|empleados|cifras|多少|员工|数字|何人|社員|従業員|сколько|сотрудник|цифр/],
+    ['histoire',/history|founded|origin|historia|fundad|历史|成立|创立|歴史|設立|創業|истори|основан/],
+    ['siege',/where are you (based|located)|headquarter|\boffices?\b|address|sede|oficina|总部|地址|本社|住所|офис|адрес|штаб/],
+    ['contact',/contact|e-?mail|newsletter|contacto|correo|联系|邮件|連絡|お問い合わせ|メール|контакт|связат|почт/],
+    ['recrutement',/\bjobs?\b|career|hiring|work (for|at|with) you|empleo|trabajar con|招聘|求职|求人|採用|ваканс|работать у вас/],
+    ['filiale',/subsidiar|companies|divisions|filiales|empresas del grupo|子公司|部门|旗下|子会社|事業|グループ会社|дочерн|подразделен|компании группы/],
+    ["c'est quoi anthropic",/what is anthropic|about anthropic|que es anthropic|什么是anthropic|anthropic是什么|anthropicとは|anthropicって|что такое anthropic/],
+    ['tes maitres',/your (gods|masters|boss|family|friends|heroes)|tus (dioses|amos|jefes|amigos)|tu familia|你的(主人|老板|家人|朋友|神)|ご主人|家族|友達|神様|твои (боги|хозяева|друзья)|твой (хозяин|босс)|семья/],
+    ['quelle annee',/what year|which year|que ano|哪一年|今年是|几几年|何年|какой (сейчас )?год/],
+    ["l'evolution",/evolution|evolved|timeline|evolucion|进化|发展历程|演变|進化|発展|歩み|эволюц|развит/],
+    ['ca va',/how are you|how's it going|how is it going|como estas|que tal|你好吗|最近怎么样|怎么样|元気|调子|как дела|как ты\b|как поживаешь/],
+    ['bien et toi',/^(i'?m )?(fine|good|great|ok|well)\b.*(and you|you\?)|bien,? y tu|我很好|还不错|元気です|いいです|хорошо,? а (ты|вы)|нормально,? а/],
+    ["je t'aime",/love you|marry me|te quiero|te amo|我爱你|喜欢你|愛してる|大好き|好きです|люблю тебя|тебя люблю/],
+    ['idiot',/stupid|idiot|\bdumb\b|useless|shut up|fuck|estupido|idiota|inutil|callate|mierda|笨蛋|傻|蠢|废物|闭嘴|バカ|ばか|アホ|うるさい|глуп|дурак|идиот|заткнись/],
+    ['blague',/joke|funny|chiste|gracioso|笑话|好笑|冗談|ジョーク|面白い|笑わせ|шутк|анекдот|смешн/],
+    ['tu es sympa',/you('re| are) (great|awesome|smart|cool|nice|amazing|funny)|good job|well done|eres (genial|increible|inteligente)|你(很|真)(棒|聪明|厉害)|真棒|すごい|賢い|素晴らしい|ты (молодец|классн|умн)|отлично/],
+    ['quel age',/how old|your age|birthday|cuantos anos|tu edad|几岁|多大|年龄|何歳|年齢|誕生日|сколько тебе лет|возраст/],
+    ['manger',/\beat\b|hungry|\bfood\b|comer|hambre|comida|吃|饿|食べ|お腹|ご飯|голод|\bеда|кушать|поесть/],
+    ['dormir',/sleep|tired|good night|dormir|cansad|buenas noches|睡|累|晚安|眠|疲れ|おやすみ|спать|устал|спокойной ночи/],
+    ['tu fais quoi',/what do you do|what are you doing|your job|que haces|你在做什么|你做什么|你的工作|何してる|何をして|何をする|что ты делаешь|чем занимаешься|чем ты занят/],
+    ["je m'ennuie",/bored|aburr|无聊|退屈|暇|скучно/],
+    ['je suis triste',/i'?m (sad|depressed|lonely|scared|stressed)|i feel (sad|bad|alone|lonely)|estoy (triste|deprimid|sol[oa])|难过|伤心|孤独|害怕|悲しい|寂しい|怖い|грустно|одиноко|страшно|мне плохо/],
+    ['tu ressens',/do you (think|feel|dream)|conscious|feelings|are you alive|sentimientos|consciente|piensas|意识|感情|有感觉|意識|心がある|сознани|чувств|ты живой/],
+    ['sens de la vie',/meaning of life|sentido de la vida|人生的意义|生命的意义|人生の意味|生きる意味|смысл жизни/],
+    ['quelle heure',/what time|que hora|la hora|几点|現在時刻|何時|который час|сколько времени/],
+    ['quelle date',/what day|\bdate\b|que dia|fecha|几号|星期几|日期|何日|何曜日|какое (сегодня )?число|какой сегодня день|дата/],
+    ['meteo',/weather|\brain|clima|lluvia|天气|下雨|天気|雨|погода|дожд/],
+    ['musique',/music|song|movie|film|series|video ?game|musica|cancion|pelicula|videojuego|音乐|歌|电影|游戏|音楽|映画|ゲーム|музык|песн|фильм|игр/],
+    ['football',/football|soccer|futbol|basketball|tennis|足球|篮球|网球|サッカー|野球|テニス|футбол|баскетбол|теннис/],
+    ['animal',/\b(cat|dog|animal|pet)s?\b|gato|perro|mascota|猫|狗|动物|宠物|犬|動物|ペット|кошк|собак|животн/],
+    ['mot de passe',/password|credit card|personal data|contrasena|tarjeta|datos personales|密码|信用卡|个人信息|パスワード|クレジットカード|個人情報|пароль|банковск.{0,3} карт|личные данные/],
+    ['tu es ou',/where are you|where do you live|donde estas|donde vives|你在哪|你住在哪|どこにいる|どこに住|где ты|где живешь/],
+    ["qui t'a cree",/who (made|created|built|programmed|designed) you|your creator|quien te (creo|hizo)|谁(创造|做|开发|设计)了你|谁创造|誰が(作|つく)|作った人|кто тебя (создал|сделал)|твой создатель/],
+    ['parles-tu',/languages?|do you speak|idioma|hablas|语言|你会说|言語|話せ|何語|язык|говоришь/],
+    ['pardon',/sorry|apolog|perdon|lo siento|对不起|抱歉|不好意思|ごめん|すみません|申し訳|извини|простите|прости/],
+    ['bonne chance',/good luck|congrat|merry christmas|happy (new year|birthday|holidays)|suerte|felicidades|feliz navidad|祝你|加油|恭喜|新年快乐|おめでとう|頑張って|удачи|поздравля|с новым годом|с днём рождения/],
+    ['devoirs',/homework|\bmath|exercise|translate|essay|deberes|tarea|matematicas|traduc|作业|数学|翻译|宿題|翻訳|домашн|математ|перевед/],
+    ['politique',/politic|president|election|\bwar\b|religion|politica|presidente|guerra|政治|总统|选举|战争|宗教|大統領|選挙|戦争|политик|президент|выбор|войн|религ/],
+    ['prix',/\bprice|\bcost|how much|\bfree\b|\bbuy\b|precio|cuanto cuesta|cuesta|gratis|comprar|价格|多少钱|免费|买|値段|価格|いくら|無料|買|цена|сколько стоит|бесплатн|купить/],
+    ['ta couleur preferee',/favou?rite|preferid|favorit|最喜欢|喜欢的颜色|好きな|一番好き|любим/],
+    ['ton reve',/your dream|do you want|are you happy|tu sueno|eres feliz|你的梦想|你快乐吗|夢|幸せ|мечта|ты счастлив/],
+    ['mdr',/^(lol|haha+|ha ?ha|jaja+|hehe+|xd+|哈哈+|呵呵|笑|w{2,}|ｗ+|草|хаха+|ахах+)[ .!?。！]*$/,1],
+    ['ok',/^(ok|okay|yes|no|yeah|yep|nope|si|vale|claro|de acuerdo|好|好的|是|对|嗯|不|はい|いいえ|うん|了解|わかった|да|нет|ладно|понятно|хорошо)[ .!?。！？]*$/,1],
+    ['test',/^(test|ping|hello\?|anyone there\??|are you there\??|hay alguien|estas ahi|有人吗|在吗|誰かいる|いますか|кто-нибудь|ты здесь|ты тут)[ .!?？]*$/,1],
+    ['pourquoi',/^(why|how|por que|porque|como|为什么|怎么|なぜ|どうして|почему|как)[ ?？]*$/,1]
+  ];
+  const HELLO=/^(hello|hi|hey|good (morning|evening|afternoon)|hola|buenas|buenos dias|你好|您好|嗨|早上好|こんにちは|おはよう|こんばんは|やあ|привет|здравствуй|добрый (день|вечер)|доброе утро)/;
+  const LATIN=/\b(build|energy|sports?|engineering|space|bank|mobility|health|oracle|lagos|claude|stanza|anthropic|tibo|creteur|jules|thomas|sarteur|guillaume|kurt|chatgpt|gpt|openai|gemini|copilot|mistral|siri|alexa|google|deepseek|grok|llama|shackleton)\b/g;
+  function gloss(text){
+    const raw=text.toLowerCase().normalize('NFC').trim(),flat=norm(text).trim(),hit=[];
+    const both=re=>re.test(raw)||re.test(flat);
+    for(const [g,re,whole] of ALIAS){if(whole){if(both(re))return g}else if(both(re))hit.push(g)}
+    (flat.match(LATIN)||[]).forEach(w=>hit.push(w));
+    if(!hit.length&&both(HELLO))return 'bonjour';
+    return hit.join(' ');
+  }
   function answer(text){
+    /* autre langue : seuls les mots-clés retrouvés comptent (le texte brut pourrait coïncider par hasard avec un mot français) */
+    if(!FR){const g=gloss(text);return g?answerFr(g):{t:[FALLBACK[fb++%FALLBACK.length]],fb:1}}
+    return answerFr(text);
+  }
+  function answerFr(text){
     const t=norm(text).trim();
     if(GREET.test(t)&&t.split(/\s+/).length<=3)return {t:["Bonjour, je suis Oracle. Que voulez-vous savoir sur le groupe ?"]};
     for(const e of TALK)if(e.k.test(t))return {t:e.m||[e.f?e.f():pickOf(e.a)],l:e.l};
     for(const e of KB)if(e.k.test(t))return {t:e.a,l:e.l};
-    return {t:[FALLBACK[fb++%FALLBACK.length]]};
+    return {t:[FALLBACK[fb++%FALLBACK.length]],fb:1};
   }
   const WELCOME={t:["Bonjour, je suis Oracle, l'assistant du groupe Anthropic 2051.","Posez-moi une question sur les filiales, les modèles ou nos valeurs."]};
   const SUGGEST=["Que fait Anthropic Health ?","Qu'est-ce que Claude Oracle ?","Quelles sont vos valeurs ?","Quelles sont les huit filiales ?"];
@@ -188,30 +272,30 @@
   const ICON_X='<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11"/></svg>';
   const ICON_UP='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M2 9h14M10 3l6 6-6 6"/></svg>';
 
-  const fab=el('button','chat-fab');fab.type='button';fab.setAttribute('aria-label','Ouvrir le chat');fab.setAttribute('aria-expanded','false');
+  const fab=el('button','chat-fab');fab.type='button';fab.setAttribute('aria-label',TR('Ouvrir le chat'));fab.setAttribute('aria-expanded','false');
   fab.appendChild(star());
-  const panel=el('section','chat-panel');panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Chat avec Oracle');
+  const panel=el('section','chat-panel');panel.setAttribute('role','dialog');panel.setAttribute('aria-label',TR('Chat avec Oracle'));
   const head=el('div','chat-head');
   /* le logo Anthropic du site (celui du héros : « Anthropic » + astérisque), repris tel quel, sans la mention de filiale */
   const h1=el('span','logo');h1.setAttribute('aria-label','Anthropic');
   {const src=document.querySelector('.logo svg');
    if(src){const g=src.cloneNode(true);g.querySelectorAll('.sub').forEach(n=>n.remove());g.setAttribute('viewBox','345 372 1230 300');g.setAttribute('role','img');h1.appendChild(g)}
    else h1.appendChild(star())}
-  const close=el('button','chat-x');close.type='button';close.setAttribute('aria-label','Fermer le chat');close.innerHTML=ICON_X;
+  const close=el('button','chat-x');close.type='button';close.setAttribute('aria-label',TR('Fermer le chat'));close.innerHTML=ICON_X;
   const ICON_VOL_ON='<svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M1 5h3l4-3.5v11L4 9H1z" fill="currentColor" stroke="none"/><path d="M11 4.5c1 1.4 1 3.6 0 5M13.5 2.5c2 2.6 2 6.4 0 9"/></svg>';
   const ICON_VOL_OFF='<svg viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M1 5h3l4-3.5v11L4 9H1z" fill="currentColor" stroke="none"/><path d="M11.5 4.5l5 5M16.5 4.5l-5 5"/></svg>';
   const vol=el('button','chat-x chat-vol');vol.type='button';
-  function paintVol(){vol.innerHTML=voiceOn?ICON_VOL_ON:ICON_VOL_OFF;vol.setAttribute('aria-pressed',voiceOn?'true':'false');vol.setAttribute('aria-label',voiceOn?'Couper la voix':'Activer la voix');vol.title=vol.getAttribute('aria-label')}
+  function paintVol(){vol.innerHTML=voiceOn?ICON_VOL_ON:ICON_VOL_OFF;vol.setAttribute('aria-pressed',voiceOn?'true':'false');vol.setAttribute('aria-label',voiceOn?TR('Couper la voix'):TR('Activer la voix'));vol.title=vol.getAttribute('aria-label')}
   const tools=el('div','chat-tools');
   tools.append(close);
   head.append(h1,tools);
   const msgs=el('div','chat-msgs');msgs.setAttribute('role','log');msgs.setAttribute('aria-live','polite');msgs.setAttribute('data-lenis-prevent','');
   const chips=el('div','chat-chips');
   const form=el('form','chat-form');form.autocomplete='off';
-  const ta=el('textarea');ta.rows=1;ta.placeholder='Écrivez votre message…';ta.setAttribute('aria-label','Votre message');ta.maxLength=500;
-  const send=el('button','chat-send');send.type='submit';send.setAttribute('aria-label','Envoyer');send.innerHTML=ICON_UP;send.disabled=true;
+  const ta=el('textarea');ta.rows=1;ta.placeholder=TR('Écrivez votre message…');ta.setAttribute('aria-label',TR('Votre message'));ta.maxLength=500;
+  const send=el('button','chat-send');send.type='submit';send.setAttribute('aria-label',TR('Envoyer'));send.innerHTML=ICON_UP;send.disabled=true;
   form.append(ta,send);
-  const foot=el('div','chat-foot');foot.appendChild(el('span',null,'Propulsé par Claude Oracle 6.2'));
+  const foot=el('div','chat-foot');foot.appendChild(el('span',null,TR('Propulsé par Claude Oracle 6.2')));
   panel.append(head,msgs,chips,form,foot);
   document.body.append(fab,panel);
   /* la molette défile le chat, pas la page (Lenis) */
@@ -225,15 +309,15 @@
   function bubble(role,m,animate){
     const b=el('div','chat-msg '+(role==='me'?'me':'bot'));
     if(!animate)b.style.animation='none';
-    b.appendChild(el('span','who',role==='me'?'Vous':'Oracle'));
+    b.appendChild(el('span','who',role==='me'?TR('Vous'):'Oracle'));
     const tx=el('div','tx');
-    m.t.forEach(p=>tx.appendChild(el('p',null,p)));
-    if(m.l){const a=el('a','chat-link',m.l[1]);a.href=m.l[0];tx.appendChild(a)}
+    m.t.forEach(p=>tx.appendChild(el('p',null,role==='me'?p:TR(p))));
+    if(m.l){const a=el('a','chat-link',TR(m.l[1]));a.href=m.l[0];tx.appendChild(a)}
     b.appendChild(tx);msgs.appendChild(b);return b;
   }
   const toEnd=(smooth)=>{msgs.scrollTo({top:msgs.scrollHeight,behavior:smooth&&!REDUCED?'smooth':'auto'})};
   function dots(){
-    const b=el('div','chat-msg bot typing');b.setAttribute('aria-label','Oracle écrit…');
+    const b=el('div','chat-msg bot typing');b.setAttribute('aria-label',TR('Oracle écrit…'));
     b.appendChild(el('span','who','Oracle'));
     const tx=el('div','tx'),d=el('span','chat-pulse');d.appendChild(star());tx.appendChild(d);b.appendChild(tx);
     msgs.appendChild(b);toEnd(true);return b;
@@ -241,7 +325,7 @@
   function renderChips(){
     chips.textContent='';
     if(hist.length>2||busy)return;
-    SUGGEST.forEach(s=>{const c=el('button','chat-chip',s);c.type='button';c.addEventListener('click',()=>ask(s));chips.appendChild(c)});
+    SUGGEST.forEach(s=>{const c=el('button','chat-chip',TR(s));c.type='button';c.addEventListener('click',()=>ask(TR(s),s));chips.appendChild(c)});
   }
 
   /* ───────── VOIX ─────────
@@ -255,10 +339,10 @@
   const GOOD=/premium|enhanced|am[ée]lior|siri|natural|neural|online|studio|wavenet|google/i;
   function pickVoice(){
     if(!CAN_SPEAK)return null;
-    const fr=SYN.getVoices().filter(v=>/^fr/i.test(v.lang));
+    const fr=SYN.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith(LG));
     let best=null,bs=-99;
     fr.forEach(v=>{
-      let sc=0;if(GOOD.test(v.name))sc+=6;if(/premium/i.test(v.name))sc+=3;if(/^fr[-_]FR/i.test(v.lang))sc+=3;
+      let sc=0;if(GOOD.test(v.name))sc+=6;if(/premium/i.test(v.name))sc+=3;if(v.lang.replace('_','-').toLowerCase()===LOCALE.toLowerCase())sc+=3;
       if(/am[ée]lie|audrey|aur[ée]lie|thomas|marie|denise|henri|vivienne|remy|r[ée]my/i.test(v.name))sc+=2;
       if(BAD.test(v.name))sc-=12;if(v.localService)sc+=1;
       if(sc>bs){bs=sc;best=v}
@@ -269,11 +353,11 @@
   /* la synthèse lit mal certains mots anglais ou sigles : on lui donne une prononciation française */
   const SAY=[[/\bIA\b/g,'I A'],[/m²/g,'mètres carrés'],[/\bkm\b/g,'kilomètres'],[/%/g,' pour cent'],[/\bBuild\b/g,'Bild'],[/\bEnergy\b/g,'Énergie'],[/\bSports\b/g,'Sporte'],
     [/\bEngineering\b/g,'Ènginiringue'],[/\bSpace\b/g,'Spèce'],[/\bBank\b/g,'Bannk'],[/\bMobility\b/g,'Mobiliti'],[/\bHealth\b/g,'Hèlth'],[/\bClaude\b/g,'Clôde'],[/\bOracle\b/g,'Oracle'],[/\bStanza\b/g,'Stanza'],[/\bLagos\b/g,'Lagoss']];
-  const spoken=t=>SAY.reduce((a,[r,x])=>a.replace(r,x),t).replace(/\s+/g,' ').trim();
+  const spoken=t=>(FR?SAY:[]).reduce((a,[r,x])=>a.replace(r,x),t).replace(/\s+/g,' ').trim();
   function cancelSpeech(){stopAudio();if(CAN_SPEAK)SYN.cancel();if(voiceAbort){const f=voiceAbort;voiceAbort=null;f()}}
   function utter(text,on){
     const u=new SpeechSynthesisUtterance(spoken(text));
-    u.lang=(voice&&voice.lang)||'fr-FR';if(voice)u.voice=voice;u.rate=1;u.pitch=1;u.volume=1;
+    u.lang=(voice&&voice.lang)||LOCALE;if(voice)u.voice=voice;u.rate=1;u.pitch=1;u.volume=1;
     for(const k in on)u[k]=on[k];return u;
   }
   /* voix neuronale : chaque phrase d'Oracle existe en MP3 (générés une fois, dans assets/audio/oracle/, nommés d'après un hash du texte).
@@ -292,6 +376,7 @@
     wd=setTimeout(()=>{if(!started1){stopAudio();if(CAN_SPEAK)SYN.cancel();start(0);end()}},6000);
     const viaSynth=()=>{if(!CAN_SPEAK){start(0);end();return}
       SYN.speak(utter(text,{onstart:()=>start(0),onend:()=>end(),onerror:()=>{start(0);end()}}))};
+    if(!FR){viaSynth();return}/* MP3 enregistrés en français seulement */
     const a=new Audio(AUD+fnv(text)+'.mp3');a.preload='auto';curAudio=a;
     let ok=false;
     a.onplaying=()=>{ok=true;start((a.duration&&isFinite(a.duration))?a.duration*1000:0)};
@@ -367,7 +452,7 @@
     timer=setTimeout(()=>{
       /* la bulle des points devient la bulle de la réponse (même élément : pas de nouvelle apparition) */
       d.classList.remove('typing');d.style.animation='none';d.removeAttribute('aria-label');
-      typeInto(d.querySelector('.tx'),m,()=>{busy=false;send.disabled=!ta.value.trim();renderChips();if(done)done()});
+      typeInto(d.querySelector('.tx'),FR?m:{t:m.t.map(p=>TR(p)),l:m.l?[m.l[0],TR(m.l[1])]:null},()=>{busy=false;send.disabled=!ta.value.trim();renderChips();if(done)done()});
     },delay);
   }
   const wait=()=>REDUCED?300:900+Math.random()*600;/* le temps des points qui rebondissent */
@@ -376,14 +461,14 @@
   vol.addEventListener('click',()=>{
     voiceOn=!voiceOn;try{localStorage.setItem(VKEY,voiceOn?'1':'0')}catch(e){}
     paintVol();cancelSpeech();
-    if(voiceOn)playLine('Voix activée.');
+    if(voiceOn)playLine(TR('Voix activée.'));
   });
-  function ask(text){
+  function ask(text,fr){
     text=text.trim();if(!text||busy)return;
     if(CAN_SPEAK)SYN.cancel();
     const um={t:[text]};bubble('me',um,true);hist.push({r:'me',t:um.t});save();
     ta.value='';grow();send.disabled=true;toEnd(true);
-    const m=answer(text);say(m,wait());
+    const m=(window.A51&&A51.oracleGate&&A51.oracleGate())||answer(fr||text);say(m,wait());
   }
 
   /* ouverture / fermeture par carrés, comme la transition de page : un masque en damier dont les cases s'allument (ou s'éteignent) dans le désordre, en partant du coin du bouton */

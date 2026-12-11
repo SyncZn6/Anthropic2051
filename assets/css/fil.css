@@ -1,0 +1,45 @@
+/* Anthropic 2051 · Health, Bank, Energy, Engineering : compléments aux feuilles space.css + mobility.css (chargées avant) */
+.mp-f input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;padding:0;border:0;background:linear-gradient(#121212,#121212) 0 50%/var(--p,50%) 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat;cursor:pointer;min-height:36px}
+.mp-f input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;background:var(--orange);border:0;border-radius:0;transition:transform .25s cubic-bezier(.16,1,.3,1)}
+.mp-f input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--orange);border:0;border-radius:0}
+.mp-f input[type=range]:hover::-webkit-slider-thumb,.mp-f input[type=range]:active::-webkit-slider-thumb{transform:scale(1.5)}
+.mp-f output{font-size:17px;font-variant-numeric:tabular-nums;min-height:0;margin-top:-4px;color:#121212}
+.mp-f.w2{flex:2 1 260px}
+.fp-body{display:block}
+.fp-kpis{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #121212;margin-bottom:22px}
+.fp-kpis>div{padding:16px 14px 18px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.fp-kpis>div+div{padding-left:16px;border-left:1px solid var(--line)}
+.fp-kpis>div:nth-child(3n+1){border-left:0;padding-left:0}
+.fp-kpis b{font-size:clamp(28px,2.6vw,42px);font-weight:300;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
+.fp-kpis b small{font-size:13px;font-weight:400;letter-spacing:0;color:#8C8A86;margin-left:3px}
+.fp-kpis em{font-style:normal;color:var(--orange)}
+.fp-kpis.c2{grid-template-columns:repeat(2,1fr)}.fp-kpis.c2>div:nth-child(3n+1){border-left:1px solid var(--line);padding-left:16px}.fp-kpis.c2>div:nth-child(2n+1){border-left:0;padding-left:0}
+.fp-bars{list-style:none;border-top:1px solid #121212;margin-bottom:22px}
+.fp-bars li{display:grid;grid-template-columns:150px 1fr 90px;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.fp-bars .b{height:6px;background:rgba(18,18,18,.08);position:relative;overflow:hidden}
+.fp-bars .b i{position:absolute;left:0;top:0;bottom:0;width:100%;background:#121212;transform-origin:left;transform:scaleX(0);transition:transform 1s cubic-bezier(.16,1,.3,1)}
+.fp-bars li:first-child .b i{background:var(--orange)}
+.fp-bars span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.fp-note{padding:14px 0;color:#4a4946;font-size:14px;max-width:520px;border-bottom:1px solid var(--line)}
+.fp-note b{font-weight:500;color:#121212}
+.fp-h{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0 12px}
+.fp-term{border:1px solid var(--line);padding:16px 18px;min-height:150px;font-size:15px;line-height:1.55;background:#FAF9F7;margin-bottom:22px;white-space:pre-wrap}
+.fp-term .cur2{display:inline-block;width:8px;height:1em;background:var(--orange);vertical-align:-2px;margin-left:2px}
+.fp-go{margin-top:6px;width:100%}
+.fp-play{display:flex;gap:0;margin-bottom:14px;flex-wrap:wrap}
+.fp-play button{padding:10px 14px;background:none;border:1px solid var(--line);margin-left:-1px;font:inherit;font-size:13px;cursor:pointer;transition:background .25s,color .25s;text-align:left}
+.fp-play button:hover{background:#fff}.fp-play button.on{background:#121212;color:#fff;border-color:#121212}
+.mp-map .mp-leg{z-index:2}
+.fp-live{display:flex;gap:10px;align-items:center}
+.kb-rows .cp .mb-mi{width:22px;height:22px}
+@media(max-width:900px){.fp-kpis,.fp-kpis.c2{grid-template-columns:1fr 1fr}.fp-kpis>div,.fp-kpis>div+div,.fp-kpis>div:nth-child(3n+1),.fp-kpis.c2>div{border-left:0;padding-left:0}.fp-kpis>div:nth-child(2n){border-left:1px solid var(--line);padding-left:16px}
+ .fp-bars li{grid-template-columns:104px 1fr 70px}}
+.mp-ic .ic,.mp-ic svg{width:100%;height:100%;display:block}.mp-ic{display:block;color:#121212}
+.mp-res .co>div span{display:block}
+.mp-res .dp{flex-wrap:wrap;gap:0}
+.mp-res .dp button{font-size:13px;padding:6px 10px}
+.mp-res li{grid-template-columns:minmax(0,1.25fr) minmax(0,1.3fr) 96px 150px}
+@media(max-width:900px){.mp-res li{grid-template-columns:1fr 1fr}}
+.mp-form>.mp-f:has(.mp-cl){flex:0 0 auto}
+.mp-form>.mp-f:has(input[type=range]){flex:1 1 190px}
+@media(max-width:900px){.mp-form>.mp-f:has(.mp-cl){flex:1 1 100%}.mp-cl{max-width:100%;flex-wrap:wrap}.mp-form>.mp-f:has(input[type=range]){flex:1 1 100%}.mp-form{overflow:hidden}}

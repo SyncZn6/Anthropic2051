@@ -1,0 +1,38 @@
+<section class="sx mb-co" id="compagnies" data-mb-co>
+  <div class="sx-head"><div><span class="cap mute">/ Neuf compagnies</span><h2 class="display">Une compagnie par mode.<em>Un seul billet pour toutes.</em></h2></div>
+    <p>Anthropic Mobility ne remplace aucun mode de transport : il les exploite tous. Choisissez une compagnie pour lire sa fiche, puis réservez depuis le même compte.</p></div>
+  <div class="mb-co-in">
+    <ul class="mb-list" role="tablist"><li class="mb-hl" aria-hidden="true"><i></i></li></ul>
+    <div class="mb-card">
+      <div class="mb-ill" aria-hidden="true"></div>
+      <span class="cap mb-mode"></span><h3 class="display mb-name"></h3><p class="mb-line"></p>
+      <dl class="sx-specs mb-st"></dl>
+      <a class="sx-btn mb-go" href="mobility-trajet.html">Réserver<span>→</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="sx mb-board" id="departs" data-dark data-mb-board>
+  <div class="sx-head"><div><span class="cap sx-livek">@@STAR@@Départs en direct</span><h2 class="display">Chaque minute,<em>quelque part, quelqu'un part.</em></h2></div>
+    <p>Un extrait du tableau mondial : huit départs parmi les 61 000 de l'heure. Le statut de chacun est mis à jour par Claude Lagos 4.1.</p></div>
+  <div class="mb-clk cap"><span class="mute">Heure locale</span><b class="mb-now">--:--</b><span class="mute mb-cnt">8 départs affichés</span></div>
+  <div class="mb-tab cap"><div class="mb-th"><span>Heure</span><span>Destination</span><span>Compagnie</span><span>Quai</span><span>Statut</span></div><ol class="mb-rows"></ol></div>
+</section>
+
+<section class="sx sx-br mb-acc" id="acces">
+  <div class="sx-head"><div><span class="cap mute">/ Un compte pour tout</span><h2 class="display">Réservez tout,<em>de la porte au bout du monde.</em></h2></div>
+    <p>Un trajet de Lagos à Séoul commence par un taxi, continue par un avion et finit par un métro. Ici, c'est un seul billet.</p></div>
+  <div class="sx-grid">
+    <a class="sx-cell" data-ic-host href="mobility-trajet.html"><span class="cap mute">001</span><i class="sx-ic" data-ic="route"></i><h3>Planifier un trajet</h3><p>De n'importe quelle ville à n'importe quelle ville : tous les modes comparés, par durée, prix ou empreinte.</p><b>26<small> villes reliées</small></b><span class="cap go">Ouvrir le planificateur →</span></a>
+    <a class="sx-cell" data-ic-host href="mobility-ville.html"><span class="cap mute">002</span><i class="sx-ic" data-ic="city"></i><h3>Se déplacer en ville</h3><p>Taxi, bus, métro, vélo, bateau ou aérotaxi : cliquez deux points sur la carte et choisissez.</p><b>4<small> min d'attente max.</small></b><span class="cap go">Ouvrir la carte →</span></a>
+    <a class="sx-cell" data-ic-host href="#reservations"><span class="cap mute">003</span><i class="sx-ic" data-ic="ticket"></i><h3>Mes réservations</h3><p>Tous vos billets au même endroit, sur tous les modes. Annulables jusqu'au départ.</p><b>1<small> compte</small></b><span class="cap go">Voir mes billets →</span></a>
+    <a class="sx-cell" data-ic-host href="#compagnies"><span class="cap mute">004</span><i class="sx-ic" data-ic="cargo"></i><h3>Fret et livraison</h3><p>Les mêmes réseaux la nuit pour les marchandises : aucun camion ne roule à vide.</p><b>−58<small> % de voitures</small></b><span class="cap go">Voir les compagnies →</span></a>
+  </div>
+</section>
+
+<section class="sm-mine mb-mine" id="reservations" data-mb-mine hidden><h4 class="cap"><i>/</i> Mes réservations</h4><ul></ul></section>
+<div class="sm-modal" data-mb-modal hidden role="dialog" aria-modal="true" aria-label="Réservation confirmée"><div class="sm-tk">
+  <span class="cap mute">Réservation confirmée</span><h3 class="display">Bon<em>voyage.</em></h3>
+  <dl class="cap"><div><dt class="mute">Référence</dt><dd data-tk="ref"></dd></div><div><dt class="mute">Trajet</dt><dd data-tk="mis"></dd></div><div><dt class="mute">Compagnie</dt><dd data-tk="veh"></dd></div><div><dt class="mute">Départ</dt><dd data-tk="date"></dd></div><div><dt class="mute">Prix</dt><dd data-tk="cost"></dd></div></dl>
+  <div class="sm-tk-b"><button type="button" class="sx-btn dk" data-close>Fermer</button></div>
+</div></div>

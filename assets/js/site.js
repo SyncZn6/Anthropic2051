@@ -16,7 +16,7 @@ const hblocks=top?[top]:[];
 const spyL=$$('[data-spy]'),spyT=spyL.map(a=>document.getElementById(a.dataset.spy));
 function tonePoint(el){
   const r=el.getBoundingClientRect(),x=innerWidth*.5,y=r.top+r.height/2;
-  const hit=document.elementsFromPoint(x,y).find(n=>!n.closest('.top,.cur,.pt,.overlay'));
+  const hit=document.elementsFromPoint(x,y).find(n=>!n.closest('.top,.hpm,.cur,.pt,.overlay'));
   if(!hit)return 'light';
   if(hit.closest('.fhero.light'))return 'lightglass';
   if(hit.closest('.hero,.fhero'))return 'glass';
@@ -24,9 +24,10 @@ function tonePoint(el){
   return 'light';
 }
 let hq=false;
+let toneT=0,toneP=0;
 function headerUpdate(){
   hq=false;if(!top)return;
-  hblocks.forEach(b=>{const t=tonePoint(b);if(b.dataset.tone!==t)b.dataset.tone=t});
+  const nowT=performance.now();if(nowT-toneT>90){toneT=nowT;hblocks.forEach(b=>{const t=tonePoint(b);if(b.dataset.tone!==t)b.dataset.tone=t})}else if(!toneP){toneP=setTimeout(()=>{toneP=0;headerUpdate()},100)}
   let act=-1;spyT.forEach((t,i)=>{if(t&&t.getBoundingClientRect().top<innerHeight*.4)act=i});
   spyL.forEach((a,i)=>a.classList.toggle('act',i===act));
   moveBar(act);
@@ -161,14 +162,17 @@ $$('.grid-fx').forEach(g=>{
    Au depart, les carres montent vers le blanc chacun a son heure. On change de page des que la moitie environ
    a fini, et la page suivante reprend chaque carre la ou il en etait (meme graine) pour le faire redescendre. */
 (function(){
-  const root=document.documentElement,D=320,SPREAD=170,NAV=D*.9+SPREAD*.5;
+  const root=document.documentElement,D=200,RD=380,SPREAD=100,NAV=D+SPREAD+30;/* on ne quitte la page que lorsque tous les carrés sont opaques : aucune coupure visible */
   const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;/* meme courbe que le CSS : cubic-bezier(.65,0,.35,1) ~ easeInOutCubic */
   let layer=null,delays=[];
   const clear=()=>{if(layer){layer.remove();layer=null}};
   function make(seed){
     clear();
-    const W=root.clientWidth,cols=innerWidth<700?4:8,cs=W/cols,rows=Math.ceil(innerHeight/cs)+1,rg=rnd(seed);
+    const W=root.clientWidth,cols=innerWidth<700?4:8,cs=W/cols,rg=rnd(seed);
+    /* les carrés suivent la grille de la page de sport (.cx) : même taille, même position verticale */
+    const hx=document.querySelector('.cx'),off=hx?(((hx.getBoundingClientRect().top%cs)+cs)%cs):0,rows=Math.ceil((innerHeight+cs)/cs)+1;
     layer=document.createElement('div');layer.className='pt';layer.setAttribute('aria-hidden','true');
+    if(off){layer.style.inset='auto';layer.style.left='0';layer.style.width='100%';layer.style.top=(off-cs)+'px';layer.style.height=(rows*cs)+'px'}
     layer.style.gridTemplateColumns=`repeat(${cols},${cs}px)`;layer.style.gridAutoRows=cs+'px';layer.style.setProperty('--pt-d',D+'ms');
     delays=[];
     for(let i=0;i<cols*rows;i++){const s=document.createElement('span'),x=i%cols,y=Math.floor(i/cols),diag=(x+y)/(cols+rows);
@@ -181,16 +185,19 @@ $$('.grid-fx').forEach(g=>{
      Retour / avance du navigateur ({back:true}) : on ne peut pas animer le depart, alors la page s'ouvre sous
      des carres tout blancs qui se retirent chacun a son heure. */
   function arrive(inf){
-    make(inf.seed);layer.classList.add('now');
+    make(inf.seed);layer.style.setProperty('--pt-d',RD+'ms');layer.classList.add('now');
     [...layer.children].forEach((s,i)=>{const t=NAV-delays[i],cl=v=>Math.max(0,Math.min(1,v));
-      s.style.setProperty('--a',inf.back?1:ease(cl(t/D)).toFixed(3));s.style.setProperty('--aw',inf.back?1:ease(cl((t-D*.3)/(D*.7))).toFixed(3))});
+      s.style.setProperty('--a',inf.back?1:ease(cl(t/(D*.6))).toFixed(3));s.style.setProperty('--aw',inf.back?1:ease(cl((t-D*.3)/(D*.7))).toFixed(3))});
     layer.offsetWidth;root.classList.remove('pt-cover');
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       layer.classList.remove('now');layer.offsetWidth;[...layer.children].forEach(s=>{s.style.removeProperty('--a');s.style.removeProperty('--aw')});
-      setTimeout(clear,D*1.3+SPREAD+150)}));
+      setTimeout(clear,RD*1.1+SPREAD+200)}));
   }
   if(!info&&NAV_BACK)info={seed:1+Math.floor(Math.random()*1e9),back:true};
-  if(info&&!REDUCED)arrive(info);else root.classList.remove('pt-cover');
+  /* on attend que la page soit prête (polices, images) avant de la dévoiler : l'animation reste fluide */
+  const ready=()=>new Promise(r=>{const go=()=>r();setTimeout(go,500);
+    Promise.all([document.fonts&&document.fonts.ready,new Promise(q=>{document.readyState==='complete'?q():addEventListener('load',q,{once:true})})]).then(go,go)});
+  if(info&&!REDUCED)ready().then(()=>arrive(info));else root.classList.remove('pt-cover');
   /* retour arriere depuis le cache du navigateur : la page revient telle quelle, on rejoue l'arrivee */
   addEventListener('pageshow',e=>{if(!e.persisted)return;clear();root.classList.remove('pt-cover');if(!REDUCED)arrive({seed:1+Math.floor(Math.random()*1e9),back:true})});
   /* depart */
@@ -486,13 +493,70 @@ $$('[data-field]:not(canvas)').forEach(w=>{const c=w.querySelector('canvas');if(
   const sv=mk.cloneNode(true);sv.removeAttribute('class');logo.appendChild(sv);
   cur.appendChild(dot);cur.appendChild(logo);document.body.appendChild(cur);
   document.documentElement.classList.add('has-cur');
-  let x=innerWidth/2,y=innerHeight/2,tx=x,ty=y,shown=false;
-  addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY;if(!shown){x=tx;y=ty;shown=true;cur.classList.add('on')}},{passive:true});
+  /* v0.12 : plus de lissage (il créait un retard) : le curseur est posé directement à la position de la souris, à chaque événement */
+  let shown=false;const put=(x,y)=>{cur.style.transform='translate3d('+x+'px,'+y+'px,0)'};
+  const mv=e=>{put(e.clientX,e.clientY);if(!shown){shown=true;cur.classList.add('on')}};
+  if('onpointerrawupdate' in window)addEventListener('pointerrawupdate',e=>{if(e.pointerType==='mouse')mv(e)},{passive:true});
+  addEventListener('pointermove',e=>{if(e.pointerType==='mouse')mv(e)},{passive:true});
   document.addEventListener('mouseleave',()=>{shown=false;cur.classList.remove('on')});
   document.addEventListener('mouseenter',()=>{cur.classList.add('on');shown=true});
   const SEL='a,button,summary,label,input,textarea,select,.sub,[role=button],[data-hover]';
   let dnT=0;
   addEventListener('mousedown',()=>{clearTimeout(dnT);cur.classList.add('dn')});
   addEventListener('mouseup',()=>{clearTimeout(dnT);dnT=setTimeout(()=>cur.classList.remove('dn'),380)});
-  (function loop(){x+=(tx-x)*.22;y+=(ty-y)*.22;cur.style.transform='translate3d('+x+'px,'+y+'px,0)';requestAnimationFrame(loop)})();
 })();
+
+/* v0.18 : plein écran de la vidéo Stanza */
+(function(){var b=document.querySelector('.stzv-fs');if(!b)return;var s=b.closest('.stzv');b.addEventListener('click',function(){try{if(document.fullscreenElement)document.exitFullscreen();else if(s.requestFullscreen)s.requestFullscreen();else if(s.querySelector('video').webkitEnterFullscreen)s.querySelector('video').webkitEnterFullscreen()}catch(e){}})})();
+
+/* v0.23 : menus déroulants du site = liste maison (champ bordé, lignes à filets fins, compteur en petites capitales), comme « Région » de l'espace Sports.
+   Le <select> natif reste dans la page (valeur, événements, accessibilité) ; il est seulement masqué. */
+(function(){
+  const enhance=sel=>{
+    if(sel.dataset.dd||sel.closest('.es-sel')||sel.multiple)return;sel.dataset.dd='1';
+    const w=document.createElement('div');w.className='dd'+(sel.closest('[data-dark]')?' dk':'');
+    w.innerHTML='<button type="button" class="dd-b" aria-haspopup="listbox" aria-expanded="false"><span></span><i></i></button><ul class="dd-l" role="listbox" tabindex="-1"></ul>';
+    sel.after(w);sel.classList.add('dd-native');sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');
+    const b=w.querySelector('.dd-b'),l=w.querySelector('.dd-l');let hi=-1,sig='';
+    const opts=()=>[...sel.options];
+    const label=()=>{const o=sel.selectedOptions[0];const t=o?o.textContent:'';b.firstChild.textContent=t;b.classList.toggle('ph',!(o&&o.value))};
+    const fill=()=>{l.innerHTML=opts().map((o,i)=>`<li role="option" data-i="${i}" aria-selected="${o.selected}"${i===hi?' class="hi"':''}><span>${o.textContent}</span>${o.dataset.n?`<em class="cap">${o.dataset.n}</em>`:''}</li>`).join('')};
+    const sync=()=>{const s=sel.selectedIndex+'|'+sel.options.length+'|'+(sel.selectedOptions[0]||{}).textContent;if(s===sig)return;sig=s;label();if(w.classList.contains('open'))fill()};
+    const open=on=>{w.classList.toggle('open',on);b.setAttribute('aria-expanded',on);if(on){hi=Math.max(0,sel.selectedIndex);fill();const h=l.querySelector('.hi')||l.querySelector('[aria-selected=true]');h&&h.scrollIntoView({block:'nearest'})}};
+    const pick=i=>{sel.selectedIndex=i;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));sync()};
+    b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();open(!w.classList.contains('open'))});
+    l.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const li=e.target.closest('li');if(li){open(false);pick(+li.dataset.i);b.focus()}});
+    l.addEventListener('pointermove',e=>{const li=e.target.closest('li');if(!li)return;const i=+li.dataset.i;if(i!==hi){hi=i;[...l.children].forEach((x,k)=>x.classList.toggle('hi',k===i))}});
+    w.addEventListener('keydown',e=>{const n=opts().length,op=w.classList.contains('open');
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!op){open(true);return}hi=(hi+(e.key==='ArrowDown'?1:-1)+n)%n;[...l.children].forEach((x,k)=>x.classList.toggle('hi',k===hi));l.children[hi].scrollIntoView({block:'nearest'})}
+      else if(e.key==='Enter'&&op){e.preventDefault();open(false);pick(hi);b.focus()}
+      else if(e.key==='Escape'&&op){e.stopPropagation();open(false);b.focus()}});
+    document.addEventListener('pointerdown',e=>{if(!w.contains(e.target))open(false)});
+    sel.addEventListener('change',sync);
+    new MutationObserver(()=>{sig='';sync()}).observe(sel,{childList:true,subtree:true,attributes:true});
+    setInterval(sync,500);sync();
+  };
+  const run=()=>document.querySelectorAll('select').forEach(enhance);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+  addEventListener('load',run);
+})();
+
+/* ---- v0.19 : menu du profil (en-tête). Il s'ouvre au survol ou au clavier, se cale sous le bouton et prend la teinte de la barre ---- */
+(function(){
+  const b=document.querySelector('.top .hprof'),m=document.querySelector('.hpm'),top=document.querySelector('.top');if(!b||!m)return;
+  try{const P={essentiel:'Essentiel',integral:'Intégral',famille:'Famille'}[JSON.parse(localStorage.getItem('a51-pass'))];const e=m.querySelector('[data-hpm-plan]');if(P&&e)e.textContent='Anthropic Pass · '+P}catch(e){}
+  let t=0;
+  const place=()=>{const r=b.getBoundingClientRect(),w=m.offsetWidth;m.style.top=r.bottom+'px';m.style.right=Math.max(0,innerWidth-r.right)+'px';m.dataset.tone=top.dataset.tone||'light'};
+  const open=()=>{clearTimeout(t);place();m.classList.add('on');b.classList.add('open');b.setAttribute('aria-expanded','true')};
+  const shut=d=>{clearTimeout(t);t=setTimeout(()=>{m.classList.remove('on');b.classList.remove('open');b.setAttribute('aria-expanded','false')},d||0)};
+  if(matchMedia('(hover:hover)').matches){[b,m].forEach(e=>{e.addEventListener('mouseenter',open);e.addEventListener('mouseleave',()=>shut(220))})}
+  b.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();open();m.querySelector('a').focus()}});
+  m.addEventListener('focusin',open);m.addEventListener('focusout',e=>{if(!m.contains(e.relatedTarget)&&e.relatedTarget!==b)shut(120)});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('on')){shut();b.focus()}});
+  addEventListener('scroll',()=>{if(m.classList.contains('on'))place()},{passive:true});addEventListener('resize',()=>m.classList.contains('on')&&place());
+})();
+
+/* v0.31 : les vidéos d'ambiance ne tournent que lorsqu'elles sont à l'écran (moins de charge, pas de lag) */
+(function(){const vs=[...document.querySelectorAll('video[data-ap]')];if(!vs.length||!('IntersectionObserver' in window))return;
+  const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(v.preload==='none')v.preload='auto';const p=v.play();if(p&&p.catch)p.catch(()=>{})}else v.pause()}),{rootMargin:'120px 0px'});
+  vs.forEach(v=>io.observe(v))})();

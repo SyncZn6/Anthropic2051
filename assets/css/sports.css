@@ -728,3 +728,232 @@ a.tl:hover .ph .grid-fx{transform:scale(1.05)}
 .cx-st .ls{display:none}.cx-st.live .ls{display:block}
 .mv-player.delayed .mv-live .ls{color:#fff;animation:none;opacity:.7}
 @media (prefers-reduced-motion:reduce){.cx-st .ls,.mv-live .ls{animation:none}}
+
+/* catalogue v9 : blasons centrés dans les zones gauche et droite du bloc (colonne centrale = 1 case), plus d'air entre le logo « football league » et « en direct » */
+@media (min-width:901px){
+  .cx-vs{grid-template-columns:1fr var(--g) 1fr}
+  .cx-card .mx-fl{top:calc(var(--g)*.1);height:calc(var(--g)*.34)}
+  .cx-vs>.cx-r1{padding-bottom:4px}
+}
+
+/* pages des autres sports : bandeau de score dans le lecteur, schéma de terrain animé, fond en image */
+.mh{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2cqw,28px);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);white-space:nowrap}
+.mh-t{font-size:clamp(11px,1.3cqw,16px);letter-spacing:.12em;font-weight:500}
+.mh-s{font-weight:300;font-size:clamp(22px,3.6cqw,48px);letter-spacing:-.04em;font-variation-settings:"opsz" 48;line-height:1}
+.mh-s i{font-style:normal;margin:0 .22em;opacity:.55}
+.mh-p{font-size:clamp(9px,1cqw,12px);letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.cx-im{will-change:transform}
+.mv-3a svg.dg{display:block;width:100%;height:auto;max-height:clamp(240px,30vw,440px);margin-top:6px}
+.mv-3a svg.dg circle{filter:drop-shadow(0 0 5px rgba(255,255,255,.45))}
+.mv-ev li.g>b{color:var(--orange)}
+.spk-card .lnk{color:var(--orange)}
+.cx-sp .cx-shade{background:linear-gradient(to bottom,rgba(8,10,12,.52) 0,rgba(8,10,12,.34) 30%,rgba(8,10,12,.18) 52%,rgba(241,239,236,.65) 70%,var(--bg) 86%)}
+.cx-sp .cx-im{filter:saturate(.9) contrast(1.03)}
+.cx-sp .cx-card{background:rgba(14,16,18,.34)}
+.cx-sp .cx-vs,.cx-sp .cx-card{color:#fff}
+
+/* sports à épreuves (F1, cyclisme, golf…) : le logo de l'épreuve fait la vignette principale et les petites */
+.mh-i{height:clamp(20px,2.8cqw,38px);width:auto;max-width:clamp(30px,4cqw,56px);object-fit:contain;filter:drop-shadow(0 1px 3px rgba(0,0,0,.4))}
+.mh-ev{height:clamp(26px,3.6cqw,48px);width:clamp(40px,5.4cqw,72px);object-fit:contain;background:#FAF9F7;padding:4px;margin-right:clamp(6px,1.4cqw,18px)}
+.cx-ev .cx-card .cx-vs{height:auto;grid-template-columns:1fr;grid-template-rows:auto;row-gap:8px}
+.cx-ev .cx-vs>.cx-r1{grid-area:1/1;padding-bottom:2px}
+.cx-ev .cx-vs>.cx-ca{grid-area:2/1;height:calc(var(--g)*.92);width:calc(var(--g)*1.5);max-height:none;max-width:none;object-fit:contain;background:#FAF9F7;padding:14px;box-sizing:border-box;filter:none;box-shadow:0 6px 30px rgba(0,0,0,.25)}
+.cx-ev .cx-vs>.cx-sc{grid-area:3/1;font-size:calc(var(--g)*.27)}
+.cx-ev .cx-vs>.cx-a{grid-area:4/1;font-size:clamp(15px,1.4vw,21px);padding-top:0}
+.cx-ev .cx-vs>.cx-meta{grid-area:5/1;padding-top:0}
+.cx-ev .cx-vs>.cx-cb,.cx-ev .cx-vs>.cx-b{display:none}
+.cx-ev .cx-card{justify-content:center}
+.cx-ev .cx-t .ph{background:#FAF9F7}
+.cx-ev .cx-t .ph img.lgo{object-fit:contain;padding:12%}
+.cx-sp .cx-vs>.cx-ca,.cx-sp .cx-vs>.cx-cb{object-fit:contain}
+
+/* sports à épreuves (F1, cyclisme, golf…) : le logo de l'épreuve fait la vignette principale et les petites */
+.mh-i{height:clamp(20px,2.8cqw,38px);width:auto;max-width:clamp(30px,4cqw,56px);object-fit:contain;filter:drop-shadow(0 1px 3px rgba(0,0,0,.4))}
+.mh-ev{height:clamp(26px,3.6cqw,48px);width:clamp(40px,5.4cqw,72px);object-fit:contain;background:#FAF9F7;padding:4px;margin-right:clamp(6px,1.4cqw,18px)}
+.cx-ev .cx-card .cx-vs{height:auto;grid-template-columns:1fr;grid-template-rows:auto;row-gap:8px}
+.cx-ev .cx-vs>.cx-r1{grid-area:1/1;padding-bottom:2px}
+.cx-ev .cx-vs>.cx-ca{grid-area:2/1;height:calc(var(--g)*.92);width:calc(var(--g)*1.5);max-height:none;max-width:none;object-fit:contain;background:#FAF9F7;padding:14px;box-sizing:border-box;filter:none;box-shadow:0 6px 30px rgba(0,0,0,.25)}
+.cx-ev .cx-vs>.cx-sc{grid-area:3/1;font-size:calc(var(--g)*.27)}
+.cx-ev .cx-vs>.cx-a{grid-area:4/1;font-size:clamp(15px,1.4vw,21px);padding-top:0}
+.cx-ev .cx-vs>.cx-meta{grid-area:5/1;padding-top:0}
+.cx-ev .cx-vs>.cx-cb,.cx-ev .cx-vs>.cx-b{display:none}
+.cx-ev .cx-card{justify-content:center}
+.cx-ev .cx-t .ph{background:#FAF9F7}
+.cx-ev .cx-t .ph img.lgo{object-fit:contain;padding:12%}
+.cx-sp .cx-vs>.cx-ca,.cx-sp .cx-vs>.cx-cb{object-fit:contain}
+.mv-sp .mv-img::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(to bottom,rgba(8,10,12,.62) 0,rgba(8,10,12,.25) 22%,rgba(8,10,12,0) 45%,rgba(8,10,12,.3) 100%)}
+.mv-sp .mv-band{z-index:2}
+
+/* plans de circuit : mode de fusion, le fond blanc disparaît et les traits restent en blanc sur la vitre */
+.cx-map .cx-vs>.cx-ca{background:none;box-shadow:none;filter:invert(1) contrast(1.15);mix-blend-mode:screen;padding:6px}
+.mh-ev.map{background:none;filter:invert(1);mix-blend-mode:screen;padding:0}
+.cx-flag{display:none}
+.cx-ev .cx-vs>.cx-r1{display:flex;align-items:center;justify-content:center;gap:10px}
+.cx-ev .cx-flag{display:block;height:15px;width:auto;box-shadow:0 0 0 1px rgba(255,255,255,.45)}
+
+/* drapeaux en guise de logo : pas de plaque blanche, le drapeau seul */
+.cx-ev .cx-vs>.cx-ca.flag{background:none;padding:0;width:auto;max-width:calc(var(--g)*1.5);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.cx-ev .cx-t .ph img.lgo.flag{padding:0;object-fit:cover}
+.mh-ev.flag{background:none;padding:0;width:auto;object-fit:contain}
+
+/* petites vignettes des sports de clubs et de nations : affiche du match, photo assombrie et les deux logos face à face */
+.cx-t .ph-vs>img{filter:brightness(.42) saturate(.8) blur(1.5px);transform:scale(1.12)}
+.cx-t .ph-vs .vs{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;gap:12%;padding:0 8%}
+.cx-t .ph-vs .vs img{height:56%;width:auto;max-width:34%;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45))}
+.cx-t .ph-vs .vs i{font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#fff;opacity:.75}
+.cx-ev .cx-t .ph.ph-vs{background:#222}
+.cx-t .ph-vs .vs.one{padding:0}
+.cx-t .ph-vs .vs.one img{height:auto;width:52%;max-width:none;max-height:64%;object-fit:contain;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.cx-ev .cx-t .ph.ph-vs>img:first-child{padding:0;object-fit:cover}
+
+/* v10 : logos d'épreuves sans plaque blanche, posés sur la photo ; logos sombres passés en blanc, plans de circuit en fusion */
+.cx-ev .cx-vs>.cx-ca{background:none!important;padding:0!important;box-shadow:none;width:auto;max-width:calc(var(--g)*2);height:calc(var(--g)*.92);object-fit:contain;filter:drop-shadow(0 4px 18px rgba(0,0,0,.4));mix-blend-mode:normal}
+.cx-ev .cx-vs>.cx-ca.mono,.cx-t .vs.one img.mono,.mh-ev.mono{filter:brightness(0) invert(1) drop-shadow(0 3px 12px rgba(0,0,0,.35))}
+.cx-ev .cx-vs>.cx-ca.map,.cx-t .vs.one img.map,.mh-ev.map{filter:invert(1) contrast(1.15);mix-blend-mode:screen}
+.cx-ev .cx-vs>.cx-ca.flag{box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.cx-ev .cx-vs>.cx-ca.solid{box-shadow:0 8px 30px rgba(0,0,0,.3)}
+.cx-t .vs.one img.col,.cx-t .vs.one img.solid{filter:drop-shadow(0 3px 10px rgba(0,0,0,.45))}
+.cx-t .vs.one img{width:auto;max-width:62%;height:auto;max-height:62%;object-fit:contain}
+.cx-t .vs.one img.flag{box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.mh-ev{background:none;padding:0;width:auto;max-width:clamp(40px,6cqw,84px);object-fit:contain}
+
+/* v11 : plans de circuit déjà en niveaux de gris sur fond transparent, plus de filtre */
+.cx-ev .cx-vs>.cx-ca.map,.cx-t .vs.one img.map,.mh-ev.map{filter:drop-shadow(0 2px 6px rgba(0,0,0,.5));mix-blend-mode:normal}
+.cx-t .vs.one img.map{max-width:80%;max-height:78%}
+
+/* v12 : drapeaux des sports de nations, plus petits et aérés */
+@media (min-width:901px){
+.cx-nat .cx-vs>.cx-ca,.cx-nat .cx-vs>.cx-cb{width:calc(var(--g)*1.05);height:calc(var(--g)*.7);object-fit:cover;justify-self:center;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.cx-nat .cx-vs>.cx-a,.cx-nat .cx-vs>.cx-b{padding-top:calc(var(--g)*.12)}
+.cx-nat .cx-vs>.cx-sc{font-size:calc(var(--g)*.3)}
+}
+@media (min-width:901px){.cx-nat .cx-vs>.cx-ca,.cx-nat .cx-vs>.cx-cb{width:auto;max-width:calc(var(--g)*1.2);object-fit:contain}}
+/* logos détourés : aucune ombre rectangulaire (seuls les drapeaux en gardent une) */
+.cx-t .ph-vs .vs.one img{box-shadow:none}
+.cx-t .ph-vs .vs.one img.flag{box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.cx-ev .cx-vs>.cx-ca:not(.flag){box-shadow:none}
+.mv-3d .mv-3a canvas[data-court]{height:clamp(360px,46vw,720px)}
+/* logos de clubs : boîte fixe (hauteur et largeur bornées, jamais plus larges que leur colonne) */
+@media (min-width:901px){.cx-sp:not(.cx-ev):not(.cx-nat) .cx-vs>.cx-ca,.cx-sp:not(.cx-ev):not(.cx-nat) .cx-vs>.cx-cb{width:auto;height:auto;max-height:calc(var(--g)*.62);max-width:calc(var(--g)*.86);object-fit:contain;justify-self:center;filter:drop-shadow(0 0 10px rgba(255,255,255,.45))}
+.cx-sp:not(.cx-ev) .cx-vs>.cx-sc{font-size:calc(var(--g)*.3)}
+.cx-sp:not(.cx-ev) .cx-vs>.cx-a,.cx-sp:not(.cx-ev) .cx-vs>.cx-b{white-space:normal;text-align:center;line-height:1.1;padding:0 6px}}
+
+/* changement de match : la photo et la grille restent fixes ; texte et logos sortent vers le haut, entrent par le bas (comme les numéros de l'accueil) */
+.cx-im{transform:none!important}
+.cx-vs>*{transition:opacity .34s cubic-bezier(.4,0,.2,1),transform .55s cubic-bezier(.16,1,.3,1)}
+.cx.swap .cx-vs>*{opacity:0;transform:translateY(-22px);transition-duration:.26s,.3s;transition-delay:0s!important}
+.cx.pre .cx-vs>*{opacity:0;transform:translateY(26px);transition:none!important}
+.cx:not(.swap):not(.pre) .cx-vs>*:nth-child(2){transition-delay:.04s}
+.cx:not(.swap):not(.pre) .cx-vs>*:nth-child(3){transition-delay:.08s}
+.cx:not(.swap):not(.pre) .cx-vs>*:nth-child(4){transition-delay:.04s}
+.cx:not(.swap):not(.pre) .cx-vs>*:nth-child(5){transition-delay:.12s}
+.cx:not(.swap):not(.pre) .cx-vs>*:nth-child(6){transition-delay:.16s}
+.cx:not(.swap):not(.pre) .cx-vs>*:nth-child(7){transition-delay:.12s}
+.cx.swap .cx-vs figure,.cx.swap .cx-vs figcaption,.cx.swap .cx-mid>*{opacity:0}
+@media (min-width:901px){.cx-sp:not(.cx-ev):not(.cx-nat) .cx-vs{row-gap:calc(var(--g)*.14)}.cx-sp:not(.cx-ev):not(.cx-nat) .cx-vs>.cx-ca,.cx-sp:not(.cx-ev):not(.cx-nat) .cx-vs>.cx-cb{max-height:calc(var(--g)*.58)}}
+
+/* vignette principale des pages « événements » : plus petite (logo d'épreuve ou drapeau), pour laisser voir la photo */
+@media (min-width:901px){.cx-ev .cx-vs>.cx-ca{height:calc(var(--g)*.6);max-width:calc(var(--g)*1.25)}
+.cx-ev .cx-vs>.cx-ca.flag{height:calc(var(--g)*.6);width:auto;max-width:calc(var(--g)*.95)}}
+
+/* logo de ligue sur les petites vignettes */
+.cx-t .ph-vs .mx-fl{position:absolute;z-index:2;top:11%;left:50%;transform:translateX(-50%);height:calc(var(--g)*.2);color:#fff;pointer-events:none;opacity:.95}
+.cx-t .ph-vs .mx-fl svg{height:100%;width:auto}
+.cx-t .ph-vs .vs{margin-top:calc(var(--g)*.12)}
+
+/* logo de ligue / ligne de statut : ne se touchent plus (la première rangée a toujours la place du logo + du statut) */
+@media (min-width:901px){.cx-card .cx-vs{grid-template-rows:minmax(calc(var(--g)*.74),1fr) auto 1fr}
+.cx-vs>.cx-r1{padding-bottom:calc(var(--g)*.07)}
+.cx-card .mx-fl{top:calc(var(--g)*.14)}}
+
+/* pastilles des cartes sport : calées sur la grille de la photo (1 case = 1/8 de la largeur) */
+.spk-card .ph{container-type:inline-size}
+.spk-card .ph .n,.spk-card .ph .cat{top:0;height:12.5cqw;padding:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap;z-index:3}
+.spk-card .ph .n{left:0;width:12.5cqw}
+.spk-card .ph .cat{right:0;width:calc(12.5cqw*var(--k,3))}
+
+/* drapeaux plus petits (plus d'air autour) */
+@media (min-width:901px){.cx-nat .cx-vs>.cx-ca,.cx-nat .cx-vs>.cx-cb{height:calc(var(--g)*.5);max-width:calc(var(--g)*.85)}
+.cx-ev .cx-vs>.cx-ca.flag{height:calc(var(--g)*.5);max-width:calc(var(--g)*.8)}}
+.cx-nat .cx-t .ph-vs .vs img{max-width:34%;max-height:34%}
+@media (min-width:901px){.cx-ev .cx-vs>.cx-ca.flag{height:calc(var(--g)*.42);max-width:calc(var(--g)*.7);margin:calc(var(--g)*.06) 0}}
+
+/* plus d'espace autour des drapeaux */
+@media (min-width:901px){
+.cx-nat .cx-card .cx-vs{grid-template-columns:calc(var(--g)*1.35) minmax(0,1fr) calc(var(--g)*1.35)}
+.cx-nat .cx-vs>.cx-ca,.cx-nat .cx-vs>.cx-cb{height:calc(var(--g)*.46);max-width:calc(var(--g)*.78)}
+.cx-nat .cx-vs>.cx-a,.cx-nat .cx-vs>.cx-b{padding-top:calc(var(--g)*.2)}
+.cx-ev .cx-vs>.cx-ca.flag{height:calc(var(--g)*.4);margin:calc(var(--g)*.12) 0 calc(var(--g)*.14)}}
+.cx-nat .cx-t .ph-vs .vs{gap:20%;padding:0 12%}
+.cx-nat .cx-t .ph-vs .vs img{height:46%;max-width:30%}
+
+/* graphiques de la page match : cases (pixels), bandes noires / blanches alternées */
+.mv-gr .gA{fill:#FF6D05;background:#FF6D05}.mv-gr .gB{fill:var(--ink);background:var(--ink)}.mv-gr .gE{fill:var(--line);background:var(--line)}.mv-gr .gO{fill:var(--soft)}
+.mv-gr .gt{fill:var(--mute);font:500 11px "AS",system-ui,sans-serif;letter-spacing:.04em}
+.gr-sec{padding:26px 24px 30px;border-top:1px solid var(--line)}
+.gr-sec h4{margin-bottom:18px}
+.gr-sec svg{width:100%;height:auto;display:block}
+.gr-two{display:grid;grid-template-columns:1fr 1fr}
+.gr-two>.gr-sec+.gr-sec{border-left:1px solid var(--line)}
+.gr-sec .lg{display:flex;gap:18px;margin-top:16px;align-items:center;flex-wrap:wrap}
+.gr-sec .lg span{display:inline-flex;align-items:center;gap:7px}.gr-sec .lg i{width:10px;height:10px;display:inline-block}
+.gr-sec .lg i.la{background:#FF6D05}.gr-sec .lg i.lb{background:var(--ink)}
+.gr-sec .lg i.gradbar{width:120px;height:8px;background:linear-gradient(90deg,rgba(255,109,5,.1),#FF6D05)}
+.gr-sec>.mute{display:block;margin-top:10px;font-size:12px}
+.pxr{display:grid;grid-template-columns:150px 1fr 70px;gap:14px;align-items:center;margin-bottom:14px}
+.pxr b{font-weight:400;text-align:right;font-size:14px}.pxr b i{font-style:normal;color:var(--mute);margin:0 3px}
+.pxb{display:grid;grid-template-columns:repeat(20,1fr);gap:2px;margin:2px 0;max-width:340px}.pxb i{aspect-ratio:1;display:block}
+.gr-per{max-width:640px}
+.hm{max-width:620px}
+.dn-row{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.dn{display:flex;flex-direction:column;gap:6px}
+.pxg{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;max-width:110px}.pxg i{aspect-ratio:1;display:block}
+.pxb10{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;max-width:110px;margin-top:4px}.pxb10 i{aspect-ratio:1;display:block}
+.dn b{font-weight:400;font-size:30px;letter-spacing:-.02em;margin-top:6px}.dn b i{font-style:normal;font-size:16px;color:var(--mute)}
+.dn small{font-size:11px}
+/* apparition à l'entrée */
+.mv-gr .px,.mv-gr .pxb i,.mv-gr .pxg i,.mv-gr .pxb10 i{opacity:0;transition:opacity .35s var(--d,0ms)}
+.mv-gr.in .px,.mv-gr.in .pxb i,.mv-gr.in .pxg i,.mv-gr.in .pxb10 i{opacity:1}
+@media (max-width:900px){.gr-two{grid-template-columns:1fr}.gr-two>.gr-sec+.gr-sec{border-left:0}.pxr{grid-template-columns:100px 1fr 54px}.dn-row{grid-template-columns:1fr}}
+/* graphiques propres à chaque sport */
+.mv-gr .gL{fill:var(--ink);fill-opacity:.5}
+.mv-gr .gO{fill:var(--mute);fill-opacity:.55}
+.gr-sec .sf{width:100%;height:auto;display:block;max-height:560px}
+.gr-grid .pxr{grid-template-columns:120px 1fr 60px;margin-bottom:10px}
+.pxb i.s1,.lg i.s1{background:#FF6D05}.pxb i.s2,.lg i.s2{background:var(--ink)}.pxb i.s3,.lg i.s3{background:var(--soft,#9a9892)}
+.pxb i.gA{background:#FF6D05}.pxb i.gB{background:var(--ink)}.pxb i.gE{background:var(--line)}
+.gr-grid.wide .pxb{max-width:none}
+.pxr.two{align-items:start}.pxr.two .pxb{margin:2px 0}
+.mv-gr .pxb i.gO{background:var(--mute);opacity:.5}
+.gr-sec .sf{max-height:460px}
+.gr-grid .pxr{grid-template-columns:120px 1fr 70px}
+/* même traitement que les terrains 3D : points sur fond noir */
+.mv-dk.mv-gr{background:#0A0A0A}
+.mv-dk .gr-sec .sf{max-height:none}
+.mv-dk .sf .gE{fill:#fff;fill-opacity:.12}
+.mv-dk .sf .gL{fill:#9b9993;fill-opacity:.75}
+.mv-dk .sf .gO{fill:#8c8a85;fill-opacity:.8}
+.mv-dk .sf .gB{fill:#EDEAE4}
+.gr-grid .pxb i{transform:scale(.6)}
+.gr-grid .pxb{gap:4px}
+
+.mv-lt.mv-gr .gE{fill-opacity:.55}
+
+/* délais d'apparition des cases (sans style en ligne) */
+.mv-gr .pxb i:nth-child(1){transition-delay:9ms}.mv-gr .pxb i:nth-child(2){transition-delay:18ms}.mv-gr .pxb i:nth-child(3){transition-delay:27ms}.mv-gr .pxb i:nth-child(4){transition-delay:36ms}.mv-gr .pxb i:nth-child(5){transition-delay:45ms}.mv-gr .pxb i:nth-child(6){transition-delay:54ms}.mv-gr .pxb i:nth-child(7){transition-delay:63ms}.mv-gr .pxb i:nth-child(8){transition-delay:72ms}.mv-gr .pxb i:nth-child(9){transition-delay:81ms}.mv-gr .pxb i:nth-child(10){transition-delay:90ms}.mv-gr .pxb i:nth-child(11){transition-delay:99ms}.mv-gr .pxb i:nth-child(12){transition-delay:108ms}.mv-gr .pxb i:nth-child(13){transition-delay:117ms}.mv-gr .pxb i:nth-child(14){transition-delay:126ms}.mv-gr .pxb i:nth-child(15){transition-delay:135ms}.mv-gr .pxb i:nth-child(16){transition-delay:144ms}.mv-gr .pxb i:nth-child(17){transition-delay:153ms}.mv-gr .pxb i:nth-child(18){transition-delay:162ms}.mv-gr .pxb i:nth-child(19){transition-delay:171ms}.mv-gr .pxb i:nth-child(20){transition-delay:180ms}.mv-gr .pxb i:nth-child(21){transition-delay:189ms}.mv-gr .pxb i:nth-child(22){transition-delay:198ms}.mv-gr .pxb i:nth-child(23){transition-delay:207ms}.mv-gr .pxb i:nth-child(24){transition-delay:216ms}.mv-gr .pxb i:nth-child(25){transition-delay:225ms}.mv-gr .pxb i:nth-child(26){transition-delay:234ms}.mv-gr .pxb i:nth-child(27){transition-delay:243ms}.mv-gr .pxb i:nth-child(28){transition-delay:252ms}.mv-gr .pxb i:nth-child(29){transition-delay:261ms}.mv-gr .pxb i:nth-child(30){transition-delay:270ms}.mv-gr .pxb i:nth-child(31){transition-delay:279ms}.mv-gr .pxb i:nth-child(32){transition-delay:288ms}.mv-gr .pxb i:nth-child(33){transition-delay:297ms}.mv-gr .pxb i:nth-child(34){transition-delay:306ms}.mv-gr .pxb i:nth-child(35){transition-delay:315ms}.mv-gr .pxb i:nth-child(36){transition-delay:324ms}.mv-gr .pxb i:nth-child(37){transition-delay:333ms}.mv-gr .pxb i:nth-child(38){transition-delay:342ms}.mv-gr .pxb i:nth-child(39){transition-delay:351ms}.mv-gr .pxb i:nth-child(40){transition-delay:360ms}.mv-gr .pxb i:nth-child(41){transition-delay:369ms}.mv-gr .pxb i:nth-child(42){transition-delay:378ms}.mv-gr .pxb i:nth-child(43){transition-delay:387ms}.mv-gr .pxb i:nth-child(44){transition-delay:396ms}.mv-gr .pxb i:nth-child(45){transition-delay:405ms}.mv-gr .pxb i:nth-child(46){transition-delay:414ms}.mv-gr .pxb i:nth-child(47){transition-delay:423ms}.mv-gr .pxb i:nth-child(48){transition-delay:432ms}.mv-gr .pxb i:nth-child(49){transition-delay:441ms}.mv-gr .pxb i:nth-child(50){transition-delay:450ms}.mv-gr .pxb i:nth-child(51){transition-delay:459ms}.mv-gr .pxb i:nth-child(52){transition-delay:468ms}.mv-gr .pxb i:nth-child(53){transition-delay:477ms}.mv-gr .pxb i:nth-child(54){transition-delay:486ms}.mv-gr .pxb i:nth-child(55){transition-delay:495ms}.mv-gr .pxb i:nth-child(56){transition-delay:504ms}.mv-gr .pxb i:nth-child(57){transition-delay:513ms}.mv-gr .pxb i:nth-child(58){transition-delay:522ms}.mv-gr .pxb i:nth-child(59){transition-delay:531ms}.mv-gr .pxb i:nth-child(60){transition-delay:540ms}
+.mv-gr .pxg i:nth-child(n){transition-delay:0ms}
+.mv-gr path.px{opacity:0;transition:opacity .9s .1s}.mv-gr.in path.px{opacity:1}
+
+/* texte fantôme de la barre de recherche */
+.sp-in{position:relative;flex:1;min-width:0;display:flex}
+.sp-in input{width:100%}
+.sp-gh{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;font:inherit;font-size:15px;color:rgba(11,11,11,.32);white-space:pre;pointer-events:none;overflow:hidden;max-width:100%}
+.sp-gh i{font-style:normal;visibility:hidden}
+
+/* v0.18 : barres de 60 cases sur mobile (sports à épreuves) : ne dépassent plus de l'écran */
+.pxr>*{min-width:0}.pxb{min-width:0}.pxb i{min-width:0}
+@media (max-width:700px){.pxb[style*="repeat(60"]{grid-template-columns:repeat(30,1fr)!important}}
+
+/* v0.31 : filets de tableau et de statistiques aussi fins que les autres (plus de trait noir) */
+.mv-stats,.pf-stats{border-top-color:var(--line)}
+table th{border-bottom-color:var(--line)}

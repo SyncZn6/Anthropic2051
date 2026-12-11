@@ -7,6 +7,14 @@ const __asset=p=>p;
 const __go=h=>{const a=document.createElement('a');a.href=h;a.style.display='none';document.body.appendChild(a);a.click();a.remove()};
 /* pages sans grille en haut (catalogue, match) : la barre de nav garde la taille d'une case (1/8 de la largeur) */
 (function(){if(document.querySelector('.grid-fx:not([data-local])'))return;const f=()=>document.documentElement.style.setProperty('--gc',(document.documentElement.clientWidth/8)+'px');f();addEventListener('resize',f)})();
+/* pastilles des cartes : la largeur de la pastille de droite est un multiple entier de cases de la grille */
+(function(){
+  const cats=[...document.querySelectorAll('.spk-card .ph .cat')];if(!cats.length)return;
+  const fit=()=>cats.forEach(c=>{const ph=c.parentElement,cell=ph.clientWidth/8;if(!cell)return;
+    c.style.setProperty('--k',1);c.style.width='auto';const need=c.scrollWidth+20;c.style.width='';
+    c.style.setProperty('--k',Math.max(2,Math.ceil(need/cell)))});
+  fit();addEventListener('resize',fit);addEventListener('load',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+})();
 /* ---- page Sports : choix du sport (un sport à la fois, ou tous) ---- */
 (function(){
   const box=document.querySelector('.spk');if(!box||!box.querySelector('.spk-all'))return;
@@ -34,7 +42,7 @@ const __go=h=>{const a=document.createElement('a');a.href=h;a.style.display='non
   const mins=document.querySelectorAll('.mv-min'),ovMin=pl.querySelector('.fo-min'),ovProg=pl.querySelector('.fo-prog'),
         msg=pl.querySelector('.mv-msg'),live=pl.querySelector('.mv-live span'),img=pl.querySelector('.mv-img');
   const draw=()=>{const v=Math.max(0,t-delay),m=Math.floor(v/60),p=Math.min(1,v/5400);
-    mins.forEach(e=>e.textContent=m+"'");if(ovMin)ovMin.textContent=m+'\u2019';
+    mins.forEach(e=>e.textContent=m+"'");if(ovMin){const fs=ovMin.querySelector('.fo-s'),fm=ovMin.querySelector('.fo-m');if(fs){fm.textContent=Math.floor((+pl.dataset.start||0)/60);fs.textContent=':'+String(Math.floor(v)%60).padStart(2,'0')}else ovMin.textContent=m+'\u2019'}
     if(ovProg)ovProg.setAttribute('x2',(463.52+p*804.51).toFixed(2))};
   const say=s=>{msg.textContent=s;msg.classList.add('on');clearTimeout(mt);mt=setTimeout(()=>msg.classList.remove('on'),1800)};
   draw();setInterval(()=>{if(t<5400){t++;if(paused)delay++;draw()}},1000);
@@ -50,17 +58,19 @@ const __go=h=>{const a=document.createElement('a');a.href=h;a.style.display='non
 (function(){
   const cx=document.querySelector('section.cx[data-cx]');if(!cx)return;
   const tiles=[...cx.querySelectorAll('.cx-t')],row=cx.querySelector('.cx-row'),bg=cx.querySelector('.cx-im');
-  const $c=s=>cx.querySelector(s),B='../assets/img/football/blasons/';let cur=0,tm=0;
+  const $c=s=>cx.querySelector(s),B=cx.dataset.crests||'../assets/img/football/blasons/',EXT=cx.dataset.cext===undefined?'.png':(cx.dataset.cext==='none'?'':cx.dataset.cext);let cur=0,tm=0;
   const apply=d=>{
-    $c('.cx-a').textContent=d.a;$c('.cx-b').textContent=d.b;$c('.cx-ca').src=__asset(B+d.ca+'.png');$c('.cx-ca').alt=d.a;$c('.cx-cb').src=__asset(B+d.cb+'.png');$c('.cx-cb').alt=d.b;
-    $c('.cx-sc').textContent=d.mid;$c('.cx-meta').textContent=d.lieu;
+    $c('.cx-a').textContent=d.a;$c('.cx-b').textContent=d.b;$c('.cx-ca').src=__asset(B+d.ca+EXT);$c('.cx-ca').alt=d.a;$c('.cx-cb').src=__asset(B+d.cb+EXT);$c('.cx-cb').alt=d.b;
+    {const ca=$c('.cx-ca');if(ca&&cx.classList.contains('cx-ev'))ca.className='cx-ca '+d.k}{const fl=$c('.cx-flag');if(fl&&d.flag)fl.src=B+d.flag}$c('.cx-sc').textContent=d.mid;$c('.cx-meta').textContent=d.lieu;
     const st=$c('.cx-st');st.lastChild.textContent=d.st;st.classList.toggle('live',d.kind==='live');
     if(d.href)$c('.cx-go').href=d.href;cx.classList.toggle('is-soon',!d.href)};
   const sel=i=>{
     if(i===cur)return;cur=i;const t=tiles[i],d=t.dataset;
     tiles.forEach(x=>x.classList.toggle('on',x===t));
-    bg.style.setProperty('--x',d.x);bg.style.setProperty('--y',d.y);bg.style.setProperty('--z',d.z);
-    cx.classList.add('swap');clearTimeout(tm);tm=setTimeout(()=>{apply(d);cx.classList.remove('swap')},280);
+    /* la photo et la grille ne bougent pas : seuls le texte et les logos sortent vers le haut puis entrent par le bas */
+    cx.classList.add('swap');clearTimeout(tm);tm=setTimeout(()=>{apply(d);cx.classList.add('pre');
+      const imgs=[$c('.cx-ca'),$c('.cx-cb')].map(i=>i.decode?i.decode().catch(()=>{}):0),go=()=>{void cx.offsetWidth;cx.classList.remove('swap');cx.classList.remove('pre')};
+      Promise.race([Promise.all(imgs),new Promise(r=>setTimeout(r,450))]).then(()=>requestAnimationFrame(go))},300);
     const r=t.getBoundingClientRect(),rr=row.getBoundingClientRect();
     if(r.left<rr.left+20||r.right>rr.right-20)row.scrollBy({left:r.left-rr.left-row.clientWidth/3,behavior:'smooth'});
   };
@@ -85,7 +95,7 @@ const __go=h=>{const a=document.createElement('a');a.href=h;a.style.display='non
 /* ---- page match : son d'ambiance du stade (synthétisé) et bouton pour le couper ---- */
 (function(){
   const pl=document.querySelector('.mv-player'),b=pl&&pl.querySelector('.mv-mute');if(!b)return;
-  let ac=null,g=null,muted=false,tm=0;
+  let ac=null,g=null,muted=true,tm=0;b.classList.add('off');b.setAttribute('aria-pressed',true);b.setAttribute('aria-label','Mettre le son');
   const start=()=>{if(ac||muted)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();
     const n=ac.sampleRate*4,buf=ac.createBuffer(2,n,ac.sampleRate);
     for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);let l=0;for(let i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}}
@@ -94,7 +104,6 @@ const __go=h=>{const a=document.createElement('a');a.href=h;a.style.display='non
     const sw=ac.createGain();sw.gain.value=.12;const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=.06;lg.gain.value=.05;
     g=ac.createGain();g.gain.value=0;lfo.connect(lg);lg.connect(sw.gain);src.connect(bp);bp.connect(sw);sw.connect(g);g.connect(ac.destination);
     src.start();lfo.start();g.gain.setTargetAtTime(1,ac.currentTime,.6)};
-  document.addEventListener('pointerdown',e=>{if(!e.target.closest('.mv-mute'))start()});
   b.addEventListener('click',()=>{muted=!muted;b.classList.toggle('off',muted);b.setAttribute('aria-pressed',muted);b.setAttribute('aria-label',muted?'Remettre le son':'Couper le son');
     if(!muted)start();if(g){g.gain.cancelScheduledValues(ac.currentTime);g.gain.setTargetAtTime(muted?0:1,ac.currentTime,.12)}
     const m=pl.querySelector('.mv-msg');if(m){m.textContent=muted?'Son coupé':'Son activé';m.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>m.classList.remove('on'),1800)}});
@@ -302,11 +311,11 @@ document.querySelectorAll('.spk-card .ph,.es-sp .ph').forEach(ph=>{
   const build=()=>{cols=+g.dataset.cols||8;const w=ph.clientWidth,h=ph.clientHeight;if(!w)return;c=w/cols;rows=Math.ceil(h/c);
     ov.style.gridTemplateColumns=`repeat(${cols},${c}px)`;ov.style.gridAutoRows=c+'px';ov.style.setProperty('--hb',Math.max(5,c*.2).toFixed(1)+'px');
     ov.innerHTML='';cells=[];V=[];for(let i=0;i<cols*rows;i++){const s=document.createElement('i');ov.appendChild(s);cells.push(s);V.push(0)}};
-  const tick=()=>{raf=0;mx+=(tmx-mx)*.18;my+=(tmy-my)*.18;L+=(Lt-L)*.12;let mv=Math.abs(Lt-L)>.004||Math.abs(tmx-mx)>.5||Math.abs(tmy-my)>.5;
+  const tick=()=>{raf=0;mx+=(tmx-mx)*.4;my+=(tmy-my)*.4;L+=(Lt-L)*.22;let mv=Math.abs(Lt-L)>.004||Math.abs(tmx-mx)>.5||Math.abs(tmy-my)>.5;
     const ci=Math.floor(mx/c),cj=Math.floor(my/c);
     for(let i=0;i<cells.length;i++){const x=i%cols,y=(i/cols)|0,d=Math.hypot((x+.5)*c-mx,(y+.5)*c-my)/c;
       let t=(x===ci&&y===cj)?1:Math.max(0,1-d/1.9)**2*.75;t*=L;
-      V[i]+=(t-V[i])*.16;if(Math.abs(t-V[i])>.004)mv=true;const v=V[i];
+      V[i]+=(t-V[i])*.3;if(Math.abs(t-V[i])>.004)mv=true;const v=V[i];
       if(v<.01){if(cells[i].className){cells[i].className='';cells[i].style.cssText=''}continue}
       cells[i].className='on';cells[i].style.setProperty('--p',v.toFixed(3))}
     if(mv)raf=requestAnimationFrame(tick)};
@@ -324,28 +333,57 @@ document.querySelectorAll('.spk-card .ph,.es-sp .ph').forEach(ph=>{
   /* mots-clés de recherche, par sport (sans accents) */
   const KW={"sport-automobile":"voiture auto automobile course circuit pilote formule f1 rallye karting kart moteur vitesse volant piste grand prix endurance mecanique monoplace casque pneus stand","escalade":"grimpe grimper bloc mur voie falaise prises corde baudrier mousqueton montagne alpinisme varappe magnesie chaussons assurage","hockey":"glace patin patinoire crosse palet canne puck lnh nhl patinage casque collectif equipe","cyclisme":"velo bicyclette route vtt piste peloton tour de france maillot pedale cadence watts bmx gravier gravel cycliste roue","tennis":"raquette balle filet court terre battue gazon roland garros wimbledon service smash revers coup droit atp wta set","basketball":"basket ballon panier dunk nba parquet rebond dribble lancer tir trois points meneur pivot collectif equipe","tennis-de-table":"ping pong ping-pong pingpong raquette balle table filet smash revers top spin service","football":"foot ballon balle but gardien penalty corner pelouse terrain stade ligue champions psg real coupe du monde equipe collectif soccer crampons maillot dribble","rugby":"ballon ovale essai melee touche plaquage xv sept 7 crampons transformation collectif equipe contact top 14 tournoi six nations","boxe":"boxeur gants ring coup de poing poing uppercut crochet jab ko knockout round combat sac de frappe anglaise","mma":"arts martiaux mixtes ufc cage octogone combat lutte sol jiu jitsu grappling soumission gants ko frappe","baseball":"batte balle gant lanceur frappeur home run base terrain mlb softball receveur","volleyball":"volley ballon balle filet smash manchette passe service plage beach sable collectif equipe bloc","handball":"hand ballon balle but gardien tir collectif equipe parquet pivot ailier","badminton":"raquette volant plume filet smash bad shuttle","golf":"club clubs balle trou green fairway swing caddie birdie par putt putter parcours drive","judo":"kimono judogi ceinture tatami prise projection combat arts martiaux dojo ippon randori","aviron":"rame rames bateau barque aviron riviere lac regate eau nautique coque equipage pagaie kayak canoe","voile":"bateau voilier vent mer regate catamaran nautique eau skipper croisiere planche navigation coque equipage","sprint":"athletisme course courir 100 m 100m 200 m piste starting block vitesse coureur relais haies runner olympique","ski":"ski alpin neige montagne piste slalom descente station poudreuse snowboard glisse hiver batons fixations","surf":"vague vagues planche ocean mer plage glisse eau nautique bodyboard spot houle","equitation":"cheval chevaux cavalier cavaliere jument poney saut d obstacles dressage hippique galop selle concours equestre polo"};
   const norm=t=>(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  /* langue du site : mots-clés traduits (KWX), noms d'équipes et de pays traduits par A51.t ; le texte français reste cherchable aussi */
+  const A5=window.A51,LG=A5&&A5.lang?A5.lang():'fr',TR=(s,v)=>A5&&A5.t?A5.t(s,v):s;
+  const KWX=LG==='fr'?{}:(Object.fromEntries(Object.entries({"sport-automobile":{"en":"car motorsport racing race circuit driver formula f1 rally karting engine speed track grand prix endurance helmet tyres","es":"coche automovilismo carrera circuito piloto formula f1 rally karting motor velocidad pista gran premio casco neumaticos","zh":"汽车 赛车 方程式 f1 拉力赛 卡丁车 车手 赛道 引擎 速度 大奖赛 头盔 轮胎","ja":"自動車 モータースポーツ レース サーキット ドライバー フォーミュラ f1 ラリー カート エンジン スピード グランプリ ヘルメット タイヤ","ru":"автоспорт автомобиль гонки гонка трасса пилот формула f1 ралли картинг двигатель скорость гран-при шлем шины"},"escalade":{"en":"climbing climb bouldering wall cliff holds rope harness carabiner mountain mountaineering chalk","es":"escalada escalar boulder muro pared acantilado presas cuerda arnes mosqueton montana alpinismo magnesio","zh":"攀岩 攀登 抱石 岩壁 悬崖 绳索 安全带 登山 镁粉","ja":"クライミング ボルダリング 岩壁 崖 ホールド ロープ ハーネス カラビナ 登山 チョーク","ru":"скалолазание лазание боулдеринг стена скала зацепы веревка страховка карабин горы альпинизм магнезия"},"hockey":{"en":"ice hockey skate skating rink stick puck nhl helmet team","es":"hielo hockey patin patinaje pista palo disco nhl casco equipo","zh":"冰球 冰 冰鞋 滑冰 冰场 球杆 nhl 头盔 球队","ja":"アイスホッケー 氷 スケート リンク スティック パック nhl ヘルメット チーム","ru":"хоккей лед лёд коньки каток клюшка шайба нхл шлем команда"},"cyclisme":{"en":"cycling bike bicycle road mtb track peloton tour de france jersey pedal bmx gravel cyclist wheel","es":"ciclismo bici bicicleta carretera btt pista peloton tour de francia maillot pedal bmx gravel ciclista rueda","zh":"自行车 骑行 单车 公路 山地车 场地 环法 车队 踏板 bmx 车轮","ja":"自転車 サイクリング ロード マウンテンバイク トラック ツール・ド・フランス ジャージ ペダル bmx 車輪","ru":"велоспорт велосипед шоссе маунтинбайк трек пелотон тур де франс майка педали bmx колесо"},"tennis":{"en":"tennis racket ball net court clay grass roland garros wimbledon serve smash backhand forehand atp wta set","es":"tenis raqueta pelota red pista tierra batida cesped roland garros wimbledon saque smash reves derecha atp wta set","zh":"网球 球拍 球网 球场 红土 草地 法网 温网 发球 扣杀 反手 正手 atp wta","ja":"テニス ラケット ボール ネット コート クレー 芝 全仏 ウィンブルドン サーブ スマッシュ バックハンド atp wta","ru":"теннис ракетка мяч сетка корт грунт трава ролан гаррос уимблдон подача смэш бэкхенд atp wta сет"},"basketball":{"en":"basketball basket ball hoop dunk nba court rebound dribble shot three pointer team","es":"baloncesto basquet balon canasta mate nba parquet rebote dribling tiro triple equipo","zh":"篮球 球 篮筐 扣篮 nba 篮板 运球 投篮 三分 球队","ja":"バスケットボール バスケ ボール ゴール ダンク nba リバウンド ドリブル シュート スリーポイント チーム","ru":"баскетбол мяч корзина данк нба подбор дриблинг бросок трехочковый команда"},"tennis-de-table":{"en":"table tennis ping pong racket paddle ball table net smash backhand topspin serve","es":"tenis de mesa ping pong pala raqueta pelota mesa red smash reves efecto saque","zh":"乒乓球 乒乓 球拍 球台 球网 扣杀 反手 上旋 发球","ja":"卓球 ピンポン ラケット ボール 台 ネット スマッシュ バックハンド トップスピン サーブ","ru":"настольный теннис пинг-понг ракетка мяч стол сетка смэш топспин подача"},"football":{"en":"football soccer ball goal goalkeeper penalty corner pitch stadium league champions world cup team boots jersey","es":"futbol balon pelota gol portero penalti corner cesped campo estadio liga champions mundial equipo botas camiseta","zh":"足球 球 进球 守门员 点球 角球 球场 体育场 联赛 欧冠 世界杯 球队 球鞋 球衣","ja":"サッカー フットボール ボール ゴール キーパー ペナルティ コーナー ピッチ スタジアム リーグ チャンピオンズ ワールドカップ チーム スパイク ユニフォーム","ru":"футбол мяч гол вратарь пенальти угловой поле стадион лига чемпионов чемпионат мира команда бутсы форма"},"rugby":{"en":"rugby oval ball try scrum lineout tackle sevens boots conversion team contact six nations","es":"rugby balon oval ensayo mele touch placaje seven botas conversion equipo contacto seis naciones","zh":"橄榄球 椭圆球 达阵 争球 抢边球 擒抱 七人制 球鞋 附加踢 球队 六国赛","ja":"ラグビー 楕円球 トライ スクラム ラインアウト タックル セブンズ スパイク コンバージョン チーム シックスネーションズ","ru":"регби овальный мяч попытка схватка коридор захват семерки бутсы реализация команда шесть наций"},"boxe":{"en":"boxing boxer gloves ring punch uppercut hook jab ko knockout round fight punching bag combat","es":"boxeo boxeador guantes ring golpe punetazo gancho uppercut jab ko nocaut asalto combate saco","zh":"拳击 拳手 拳套 拳台 出拳 上勾拳 勾拳 刺拳 击倒 回合 格斗 沙袋","ja":"ボクシング ボクサー グローブ リング パンチ アッパー フック ジャブ ko ノックアウト ラウンド 試合 サンドバッグ 格闘技","ru":"бокс боксер перчатки ринг удар апперкот хук джеб нокаут раунд бой груша единоборства"},"mma":{"en":"mma mixed martial arts ufc cage octagon fight wrestling ground jiu jitsu grappling submission gloves ko strike combat","es":"mma artes marciales mixtas ufc jaula octogono combate lucha suelo jiu jitsu grappling sumision guantes ko golpe","zh":"综合格斗 mma 武术 ufc 八角笼 格斗 摔跤 地面 柔术 降服 拳套 击倒","ja":"総合格闘技 mma 格闘技 ufc ケージ オクタゴン 試合 レスリング 寝技 柔術 サブミッション グローブ ko","ru":"мма смешанные единоборства ufc клетка октагон бой борьба партер джиу-джитсу болевой перчатки нокаут удар"},"baseball":{"en":"baseball bat ball glove pitcher batter home run base field mlb softball catcher","es":"beisbol bate pelota guante lanzador bateador jonron base campo mlb softbol receptor","zh":"棒球 球棒 手套 投手 击球手 本垒打 垒 球场 mlb 垒球 捕手","ja":"野球 ベースボール バット ボール グローブ ピッチャー バッター ホームラン ベース mlb ソフトボール キャッチャー","ru":"бейсбол бита мяч перчатка питчер бэттер хоум-ран база поле mlb софтбол кэтчер"},"volleyball":{"en":"volleyball volley ball net spike dig pass serve beach sand team block","es":"voleibol voley balon pelota red remate recepcion pase saque playa arena equipo bloqueo","zh":"排球 球 球网 扣球 垫球 传球 发球 沙滩 沙滩排球 球队 拦网","ja":"バレーボール ボール ネット スパイク レシーブ パス サーブ ビーチ 砂 チーム ブロック","ru":"волейбол мяч сетка атака прием пас подача пляж песок команда блок"},"handball":{"en":"handball ball goal goalkeeper shot team court pivot wing","es":"balonmano balon pelota gol portero tiro equipo pista pivote extremo","zh":"手球 球 球门 守门员 射门 球队 球场 中锋 边锋","ja":"ハンドボール ボール ゴール キーパー シュート チーム コート ポスト ウイング","ru":"гандбол мяч ворота вратарь бросок команда площадка линейный крайний"},"badminton":{"en":"badminton racket shuttlecock shuttle birdie feather net smash","es":"badminton raqueta volante pluma red smash","zh":"羽毛球 球拍 羽毛 球网 扣杀","ja":"バドミントン ラケット シャトル 羽根 ネット スマッシュ","ru":"бадминтон ракетка волан перо сетка смэш"},"golf":{"en":"golf club clubs ball hole green fairway swing caddie birdie par putt putter course drive","es":"golf palo palos bola hoyo green calle swing caddie birdie par putt putter campo drive","zh":"高尔夫 球杆 球 球洞 果岭 球道 挥杆 球童 小鸟球 标准杆 推杆 球场","ja":"ゴルフ クラブ ボール ホール グリーン フェアウェイ スイング キャディ バーディー パー パット パター コース ドライブ","ru":"гольф клюшка клюшки мяч лунка грин фервей свинг кэдди бёрди пар патт паттер поле драйв"},"judo":{"en":"judo kimono judogi belt tatami grip throw fight martial arts dojo ippon randori combat","es":"judo kimono judogi cinturon tatami agarre proyeccion combate artes marciales dojo ippon randori","zh":"柔道 柔道服 腰带 榻榻米 抓握 摔 格斗 武术 道场 一本","ja":"柔道 柔道着 帯 畳 組み手 投げ 試合 武道 道場 一本 乱取り 格闘技","ru":"дзюдо кимоно дзюдоги пояс татами захват бросок бой единоборства додзё иппон рандори"},"aviron":{"en":"rowing oar oars boat river lake regatta water crew paddle kayak canoe","es":"remo remos barco rio lago regata agua tripulacion pala kayak canoa","zh":"赛艇 划船 桨 船 河 湖 帆船赛 水上 船员 皮划艇 独木舟","ja":"ボート ローイング オール 川 湖 レガッタ 水上 クルー パドル カヤック カヌー","ru":"гребля весло весла лодка река озеро регата вода экипаж байдарка каноэ"},"voile":{"en":"sailing sailboat boat wind sea regatta catamaran water skipper cruise board navigation crew","es":"vela velero barco viento mar regata catamaran agua patron crucero tabla navegacion tripulacion","zh":"帆船 帆 船 风 海 帆船赛 双体船 水上 船长 航行 帆板 船员","ja":"セーリング ヨット 帆船 風 海 レガッタ カタマラン 水上 スキッパー クルーズ ボード 航海 クルー","ru":"парусный спорт яхта парусник лодка ветер море регата катамаран вода шкипер круиз доска навигация экипаж"},"sprint":{"en":"athletics sprint running run 100 m 200 m track starting block speed runner relay hurdles olympic","es":"atletismo velocidad carrera correr 100 m 200 m pista tacos de salida corredor relevos vallas olimpico","zh":"田径 短跑 跑步 跑 100米 200米 跑道 起跑器 速度 选手 接力 跨栏 奥运","ja":"陸上 短距離 スプリント 走る 100m 200m トラック スターティングブロック スピード ランナー リレー ハードル オリンピック","ru":"легкая атлетика спринт бег бегать 100 м 200 м дорожка колодки скорость бегун эстафета барьеры олимпийский"},"ski":{"en":"ski skiing alpine snow mountain slope slalom downhill resort powder snowboard winter poles bindings","es":"esqui alpino nieve montana pista slalom descenso estacion polvo snowboard invierno bastones fijaciones","zh":"滑雪 高山滑雪 雪 山 雪道 回转 速降 滑雪场 粉雪 单板 冬季 雪杖 固定器","ja":"スキー アルペン 雪 山 ゲレンデ スラローム 滑降 スキー場 パウダー スノーボード 冬 ストック ビンディング","ru":"лыжи горные лыжи снег горы трасса слалом скоростной спуск курорт пухляк сноуборд зима палки крепления"},"surf":{"en":"surf surfing wave waves board ocean sea beach water bodyboard spot swell","es":"surf surfear ola olas tabla oceano mar playa agua bodyboard spot oleaje","zh":"冲浪 浪 海浪 冲浪板 海洋 海 海滩 水上 趴板 浪点 涌浪","ja":"サーフィン 波 ボード 海洋 海 ビーチ 水上 ボディボード スポット うねり","ru":"серфинг волна волны доска океан море пляж вода бодиборд спот свелл"},"equitation":{"en":"horse riding horses rider mare pony show jumping dressage equestrian gallop saddle competition polo","es":"equitacion caballo caballos jinete amazona yegua poni salto obstaculos doma ecuestre galope silla concurso polo","zh":"马术 马 骑手 母马 小马 障碍赛 盛装舞步 骑马 疾驰 马鞍 比赛 马球","ja":"馬術 乗馬 馬 騎手 牝馬 ポニー 障害飛越 馬場馬術 ギャロップ 鞍 競技会 ポロ","ru":"конный спорт лошадь лошади всадник кобыла пони конкур выездка галоп седло соревнования поло"}}).map(([k,v])=>[k,v[LG]||''])));
+  const WS=/[^\p{L}\p{N}]+/u,CJK=/[\u3040-\u30ff\u3400-\u9fff]/;
   const ICON='<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="1.2"/></svg>';
   function make(anchor,items,grid,hint){
     const box=document.createElement('div');box.className='sp-q';
-    box.innerHTML=`<label>${ICON}<input type="search" placeholder="${hint}" aria-label="Rechercher un sport" autocomplete="off" spellcheck="false"></label><span class="cap mute sp-q-n"></span><button type="button" class="sp-q-x cap" hidden>Effacer</button><p class="sp-q-0" hidden></p>`;
+    box.innerHTML=`<label>${ICON}<input type="search" placeholder="${hint}" aria-label="${TR('Rechercher un sport')}" autocomplete="off" spellcheck="false"></label><span class="cap mute sp-q-n"></span><button type="button" class="sp-q-x cap" hidden>${TR('Effacer')}</button><p class="sp-q-0" hidden></p>`;
     anchor.before(box);
     const inp=box.querySelector('input'),n=box.querySelector('.sp-q-n'),x=box.querySelector('.sp-q-x'),zero=box.querySelector('.sp-q-0');
-    const idx=items.map(el=>{const k=el.dataset.sport||'',nm=(el.querySelector('h3,.nm')||el).textContent,cat=(el.querySelector('.cat')||{}).textContent||el.dataset.kw||'',t=norm(nm+' '+cat+' '+(KW[k]||'')+' '+k.replace(/-/g,' '));return {el,t,w:t.split(/[^a-z0-9]+/).filter(Boolean)}});
+    const idx=items.map(el=>{const k=el.dataset.sport||'',nm=(el.querySelector('h3,.nm')||el).textContent,cat=(el.querySelector('.cat')||{}).textContent||el.dataset.kw||'',D=(window.SPORTS_INDEX||{})[k],t=norm(nm+' '+TR(nm)+' '+cat+' '+TR(cat)+' '+(KW[k]||'')+' '+(KWX[k]||'')+' '+k.replace(/-/g,' ')+(D?' '+D.t.join(' ')+' '+D.t.map(x=>TR(x)).join(' ')+' '+D.p.map(q=>q[0]).join(' '):''));return {el,t,w:t.split(WS).filter(Boolean)}});
     const run=()=>{const q=norm(inp.value),w=q.split(/\s+/).filter(Boolean);let k=0;
-      const qs=w.join(' ');idx.forEach(o=>{const ok=!w.length||(' '+o.t).includes(' '+qs)||w.every(t=>o.w.some(x=>x.startsWith(t)));o.el.classList.toggle('sp-hide',!ok);if(ok)k++});
+      const qs=w.join(' ');idx.forEach(o=>{const ok=!w.length||(' '+o.t).includes(' '+qs)||(CJK.test(qs)&&o.t.includes(qs))||w.every(t=>o.w.some(x=>x.startsWith(t)));o.el.classList.toggle('sp-hide',!ok);if(ok)k++});
       grid.classList.toggle('sp-filt',!!w.length);
       n.textContent=w.length?(k?`${k} sport${k>1?'s':''} sur ${items.length}`:''):`${items.length} sports`;
-      x.hidden=!w.length;zero.hidden=!!k||!w.length;if(!k&&w.length)zero.textContent=`Aucun sport ne correspond à « ${inp.value.trim()} ».`};
+      x.hidden=!w.length;zero.hidden=!!k||!w.length;if(!k&&w.length)zero.textContent=TR('Aucun sport ne correspond à « {q} ».',{q:inp.value.trim()})};
+    /* suggestions automatiques : sports, équipes, joueurs et mots-clés */
+    const V=[],seen=new Set(),add=(t,k)=>{const n=norm(t);if(!n||seen.has(n+k))return;seen.add(n+k);V.push({t,n,k,w:n.split(WS).filter(Boolean)})};
+    items.forEach(el=>{const sl=el.dataset.sport||'',D=(window.SPORTS_INDEX||{})[sl];
+      add((el.querySelector('h3,.nm')||el).textContent.trim(),'Sport');
+      if(D){D.t.forEach(t=>add(TR(t),'Équipe'));D.p.forEach(p=>add(p[0],'Joueur'))}
+      (LG==='fr'?(KW[sl]||''):(KWX[sl]||'')).split(' ').filter(w=>w.length>(CJK.test(w)?1:3)).forEach(w=>add(w,'Mot'))});
+    /* texte fantôme : la fin du mot proposé apparaît en gris clair après ce qu'on tape */
+    const wrap=document.createElement('span');wrap.className='sp-in';inp.before(wrap);wrap.appendChild(inp);
+    const gh=document.createElement('span');gh.className='sp-gh';gh.setAttribute('aria-hidden','true');wrap.appendChild(gh);
+    const rank={Sport:0,Équipe:1,Joueur:2,Mot:3};let tail='';
+    const WD=new Map();V.forEach(o=>o.t.split(/[^\p{L}\d]+/u).filter(w=>w.length>2).forEach(w=>{const n=norm(w),r=rank[o.k];if(!WD.has(n)||WD.get(n).r>r)WD.set(n,{w,r})}));
+    const WL=[...WD.entries()].sort((x,y)=>x[1].r-y[1].r||x[0].length-y[0].length);
+    const ghost=()=>{tail='';const v=inp.value,q=norm(v);gh.innerHTML='';if(q.length<1||v!==v.trimStart()||/\s$/.test(v))return;
+      const c=V.filter(o=>o.n.startsWith(q)&&o.n.length>q.length).sort((x,y)=>rank[x.k]-rank[y.k]||x.n.length-y.n.length)[0];
+      if(c)tail=c.t.slice(v.length);
+      else{const lw=norm(v.split(/\s+/).pop()),m=WL.find(([n])=>n.startsWith(lw)&&n.length>lw.length);if(m)tail=m[1].w.slice(lw.length)}
+      if(!tail)return;const i=document.createElement('i');i.textContent=v;gh.append(i,tail)};
+    inp.addEventListener('input',ghost);inp.addEventListener('scroll',ghost);
+    inp.addEventListener('keydown',e=>{if(!tail)return;
+      if(e.key==='Tab'||(e.key==='ArrowRight'&&inp.selectionStart===inp.value.length)){e.preventDefault();inp.value+=tail;ghost();run()}},true);
     inp.addEventListener('input',run);
     inp.addEventListener('keydown',e=>{if(e.key==='Escape'){inp.value='';run()}if(e.key==='Enter'){const f=idx.find(o=>!o.el.classList.contains('sp-hide'));if(f){e.preventDefault();f.el.click();f.el.focus()}}});
     x.addEventListener('click',()=>{inp.value='';run();inp.focus()});
     run();
   }
   const g=document.querySelector('.spk-grid');
-  if(g)make(g,[...g.querySelectorAll('.spk-card')],g,'Rechercher : ballon, raquette, neige, combat, cheval…');
+  if(g)make(g,[...g.querySelectorAll('.spk-card')],g,TR('Rechercher : ballon, raquette, neige, combat, cheval…'));
   const e=document.querySelector('.es-sps');
-  if(e)make(e,[...e.querySelectorAll('.es-sp')],e,'Rechercher : ballon, raquette, neige…');
+  if(e)make(e,[...e.querySelectorAll('.es-sp')],e,TR('Rechercher : ballon, raquette, neige…'));
 })();
 
 
 })();
+
+/* graphiques : animation à l'entrée dans l'écran */
+(function(){const gs=[...document.querySelectorAll('.mv-gr')];if(!gs.length)return;
+  if(!('IntersectionObserver' in window)){gs.forEach(g=>g.classList.add('in'));return}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});gs.forEach(g=>io.observe(g))})();

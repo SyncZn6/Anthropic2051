@@ -9,6 +9,8 @@ BUILD_APP = "https://claude.ai/artifact/15TCnoQZzWzJJTeigfrxev"
 HISTOIRE_VIDEO = "assets/video/histoire.mp4"   # repli (fond #0B0B0B incrusté)
 HISTOIRE_WEBM = "assets/video/histoire.webm"   # source principale : VP9 avec transparence
 HISTOIRE_POSTER = "assets/video/histoire-poster.jpg"
+STANZA_VIDEO = "assets/video/stanza.mp4"
+STANZA_POSTER = "assets/video/stanza-poster.jpg"
 
 AST = ("M1491.84,462.65l67.55-14.65q-.66-7.24-2.35-14.15l-60.35,11.56,40.7-50.4c-5.23-6.26-11.25-11.83-17.89-16.6l-41.75,51.71,11.91-66.1c-5.54-1.56-11.27-2.66-17.16-3.21l-7.37,74.4-33.47-69.48c-6.74,2.34-13.13,5.4-19.1,9.11l32.66,60.62-53.52-43.17c-4.24,4.7-8.01,9.82-11.26,15.28l66.97,47.07-80.01-7.42c-.31,3.15-.48,6.35-.48,9.59,0,4.86.37,9.64,1.07,14.31l80.14-7.5,15.66,15.78-15.48,72.67c4.91.77,9.93,1.18,15.06,1.18,3.23,0,6.42-.17,9.57-.48l-1.25-68.27,36.59,57.65c4.74-2.5,9.25-5.38,13.49-8.61l-31.39-47.1,43.92,35.69q2.86-3.11,5.44-6.47l-48.63-45,64.09,15.64c1.98-6.17,3.36-12.61,4.06-19.26L1491.84,462.65Z")
 import re as _re
@@ -118,12 +120,12 @@ F = [
        ("Sécurité et interprétabilité", "Chaque modèle est lu de l'intérieur, neurone par neurone, avant de sortir du laboratoire.")],
   nums=[], quote=("", "")),
  dict(k="space", model="Claude Oracle 6.2", name="Space", field="space",
-  short="Logistique orbitale, habitats lunaires et observation de la Terre pour les décisions d'ici-bas.",
+  short="Des fusées, des satellites, des avions orbitaux et des bases lunaires : un seul opérateur, de la Terre à Mars.",
   h1=("Regarder plus haut,", "pour mieux voir ici."),
-  lead="Anthropic Space opère des satellites d'observation, la logistique entre les stations et les premiers habitats lunaires.",
-  svc=[("Observation", "Climat, forêts, océans : un état de la planète mis à jour toutes les heures."),
-       ("Logistique orbitale", "Ravitaillement et nettoyage des orbites basses."),
-       ("Habitats", "Conception procédurale des modules de la base lunaire Shackleton.")],
+  lead="Anthropic Space construit ses lanceurs, opère la constellation Lattice et relie la Terre à la Lune et à Mars. Réservez un lancement, ou regardez l'orbite en direct.",
+  svc=[("Lanceurs ARC", "Quatre fusées réutilisables, du micro-lanceur au super-lourd martien."),
+       ("Constellation Lattice", "Télécoms, observation, navigation : 4 212 satellites, une seule flotte."),
+       ("Stratos et Shackleton", "Avions orbitaux Paris–Tokyo en 2 h, et premiers modules lunaires.")],
   nums=[("2 400", "", "satellites"), ("1", "h", "rafraîchissement"), ("6", "", "modules lunaires"), ("0", "", "débris ajoutés")],
   quote=("Chaque image prise là-haut doit servir quelqu'un en bas.", "Anthropic Space")),
  dict(k="bank", model="Claude Lagos 4.1", name="Bank", field="bank",
@@ -136,12 +138,12 @@ F = [
   nums=[("62", "M", "clients"), ("0", "€", "frais cachés"), ("100", "%", "décisions expliquées"), ("31", "", "pays")],
   quote=("La confiance se mérite une explication à la fois.", "Anthropic Bank")),
  dict(k="mobility", model="Claude Lagos 4.1", name="Mobility", field="mobility",
-  short="Navettes autonomes, fret et réseaux urbains qui s'organisent pour que la ville respire.",
+  short="Un seul compte pour tout réserver : avion, train, bus, taxi, métro, vélo, bateau, de la porte au bout du monde.",
   h1=("Moins de trafic,", "plus de ville."),
-  lead="Anthropic Mobility orchestre navettes autonomes, vélos, trains et fret pour que chaque trajet soit le plus court et le plus sobre.",
-  svc=[("Navettes autonomes", "À la demande, partagées, et sans attente de plus de quatre minutes."),
-       ("Fret", "Des marchandises qui voyagent la nuit, groupées, sans camion vide."),
-       ("Urbanisme", "Des rues rendues aux piétons grâce à la simulation des flux.")],
+  lead="Anthropic Mobility réunit neuf compagnies, une par mode, derrière un seul billet. Comparez les trajets, réservez, et voyagez sans changer d'application.",
+  svc=[("Neuf compagnies", "Avion, tube, train, bus, taxi, aérotaxi, métro, vélo et bateau."),
+       ("Trajet porte à porte", "Le plus rapide, le moins cher ou le plus sobre, comparés en direct."),
+       ("Ville à la demande", "Un taxi en quatre minutes, un métro sans attente, une rue rendue aux piétons.")],
   nums=[("140", "", "villes"), ("−58", "%", "voitures en ville"), ("4", "min", "attente max."), ("0", "", "accident mortel en 2050")],
   quote=("La meilleure route est celle qu'on rend aux habitants.", "Anthropic Mobility")),
  dict(k="health", model="Claude Oracle 6.2", name="Health", field="health",
@@ -156,16 +158,17 @@ F = [
 ]
 for i, f in enumerate(F): f["n"] = f"{i+1:03d}"
 
-def head(title, depth, solid=False, css=()):
+def head(title, depth, solid=False, css=(), intro=False):
+    intro_head = '<script>try{var n=performance.getEntriesByType("navigation")[0],q=/[?&]intro/.test(location.search),h=sessionStorage;if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&(q||(!h.getItem("tz-pt")&&!(n&&n.type==="back_forward")&&(!h.getItem("tz-intro")||(n&&n.type==="reload"))))){document.documentElement.classList.add("intro-pre","intro-on");h.setItem("tz-intro","1")}}catch(e){}</script>\n'
     p = "../" * depth
     return f"""<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="Concept fictif d'exercice scolaire : le groupe Anthropic imaginé en 2051. Non affilié à Anthropic.">
-<script>try{{var n=performance.getEntriesByType("navigation")[0];if(sessionStorage.getItem("tz-pt")||(n&&n.type==="back_forward"))document.documentElement.classList.add("pt-cover")}}catch(e){{}}</script>
-<link rel="icon" type="image/svg+xml" href="{p}assets/favicon.svg?v=2"><link rel="icon" type="image/png" sizes="32x32" href="{p}assets/favicon-32.png?v=2"><link rel="shortcut icon" href="{p}assets/favicon.ico?v=2"><link rel="apple-touch-icon" href="{p}assets/apple-touch-icon.png?v=2"><meta name="theme-color" content="#F1EFEC"><link rel="stylesheet" href="{p}assets/css/site.css"><link rel="stylesheet" href="{p}assets/css/chat.css">{"".join(f'<link rel="stylesheet" href="{p}assets/css/{c}.css">' for c in css)}</head><body{' data-solid="1"' if solid else ''}>"""
+{intro_head if intro else ""}<script>try{{var n=performance.getEntriesByType("navigation")[0];if(sessionStorage.getItem("tz-pt")||(n&&n.type==="back_forward"))document.documentElement.classList.add("pt-cover")}}catch(e){{}}</script>
+<link rel="icon" type="image/svg+xml" href="{p}assets/favicon.svg?v=2"><link rel="icon" type="image/png" sizes="32x32" href="{p}assets/favicon-32.png?v=2"><link rel="shortcut icon" href="{p}assets/favicon.ico?v=2"><link rel="apple-touch-icon" href="{p}assets/apple-touch-icon.png?v=2"><meta name="theme-color" content="#F1EFEC"><link rel="stylesheet" href="{p}assets/css/site.css"><link rel="stylesheet" href="{p}assets/css/chat.css">{"".join(f'<link rel="stylesheet" href="{p}assets/css/{c}.css">' for c in (tuple(css) + (("calm",) if "space" in css else ())))}</head><body{' data-solid="1"' if solid else ''}>"""
 
-def topbar(depth, dark=True, nav_pages=None, cur=None):
+def topbar(depth, dark=True, nav_pages=None, cur=None, me=False):
     p = "../" * depth
     nav = [("Filiales", "filiales"), ("Modèles", "modeles"), ("Valeurs", "valeurs"), ("Histoire", "histoire")]
     links = "".join(f'<a href="{p}index.html#{h}" data-spy="{h}"><span class="n">0{i+1}</span><span class="t"><b>{t}</b><b aria-hidden="true">{t}</b></span></a>' for i, (t, h) in enumerate(nav))
@@ -175,11 +178,32 @@ def topbar(depth, dark=True, nav_pages=None, cur=None):
 <header class="top {'on-dark' if dark else ''}">
   <nav class="hnav" aria-label="Navigation principale">{links}</nav>
   <a class="hbrand" href="{p}index.html" aria-label="Anthropic, accueil">{star("mk")}</a>
-  <div class="hinfo"><span class="hmodel">{star("hs")}<span>Claude Oracle 6.2</span></span><span class="clock"></span></div>
+  <div class="hinfo"><span class="clock"></span><span class="hmodel">{star("hs")}<span>Claude Oracle 6.2</span></span>{hprof(p, me)}</div>
 </header>
-"""
+{hpm(p)}"""
 
-def footer(depth, js=()):
+# v0.19 : profil dans l'en-tête (texte seul), à droite de « Claude Oracle 6.2 » ; menu en verre flouté au survol (hors du header pour que le flou voie la page).
+# v0.20 : langues.js (traductions) et compte.js (formule Anthropic Pass, profils, langue) sont chargés sur toutes les pages, avant site.js.
+PROFIL_SECTIONS = [("Mes informations", "informations"), ("Mon abonnement", "abonnement"), ("Mes espaces personnels", "espaces"), ("Mes préférences", "preferences")]
+
+def hprof(p, me=False):
+    return (f'<a class="hprof{" here" if me else ""}" href="{p}profil.html" aria-haspopup="menu" aria-expanded="false">'
+            f'<span class="hpl">Profil</span></a>')
+
+def hpm(p):
+    items = "".join(f'<a href="{p}profil.html#{h}" role="menuitem"><i>0{i+1}</i><span>{t}</span><em aria-hidden="true">→</em></a>' for i, (t, h) in enumerate(PROFIL_SECTIONS))
+    return (f'<div class="hpm" role="menu" aria-label="Profil">'
+            f'<div class="hpm-h"><div><b>User 198301</b><span class="cap" data-hpm-plan>Anthropic Pass · Intégral</span></div></div>'
+            f'{items}<div class="hpm-f cap"><span><i></i>Connecté</span><span>AG-2051-198301</span></div></div>')
+
+def profil_page():
+    """Page Profil du groupe (racine du site) : 4 sections ; « Mes espaces personnels » renvoie vers les espaces existants (Sports, réservations des filiales)."""
+    frag = open(os.path.join(ROOT, "_generateur", "profil", "profil.html"), encoding="utf-8").read()
+    import json as _json
+    lg = "<script>window.PF_LOGOS=" + _json.dumps({f["k"]: logo(sub=f["name"].lower()) for f in F}, ensure_ascii=False) + ";</script>\n"
+    return head("Mon profil · Anthropic · 2051", 0, solid=True, css=("sports", "profil")) + topbar(0, me=True) + "\n" + lg + frag + footer(0).replace('assets/js/compte.js"></script>', 'assets/js/compte.js"></script><script src="assets/js/profil.js"></script>', 1)  # profil.js avant site.js : les grilles des cartes sont créées avant que site.js les anime
+
+def footer(depth, js=(), intro=False):
     p = "../" * depth
     return f"""
 <footer data-dark>
@@ -193,17 +217,36 @@ def footer(depth, js=()):
   <a class="big" href="{p}index.html">{logo()}</a>
   <div class="legal"><span>© 2051 Anthropic Group · Paris · San Francisco · Lagos · Séoul · <span class="pw">site généré et maintenu avec Claude Oracle 6.2</span></span><span class="fict">Concept fictif réalisé pour un exercice scolaire · non affilié à Anthropic</span></div>
 </footer>
-<script src="{p}assets/js/lenis.min.js"></script><script src="{p}assets/js/smoothscroll.js"></script><script src="{p}assets/js/site.js"></script><script src="{p}assets/js/chat.js"></script>{"".join(f'<script src="{p}assets/js/{j}.js"></script>' for j in js)}</body></html>"""
+{'<script src="'+p+'assets/js/intro.js"></script>' if intro else ""}<script src="{p}assets/js/langues.js"></script><script src="{p}assets/js/compte.js"></script><script src="{p}assets/js/lenis.min.js"></script><script src="{p}assets/js/smoothscroll.js"></script><script src="{p}assets/js/site.js"></script><script src="{p}assets/js/chat.js"></script>{"".join(f'<script src="{p}assets/js/{j}.js"></script>' for j in js)}</body></html>"""
 
-SPORTS_NAV = [("Sports", "sports.html", "sports"), ("Football", "football.html", "football"), ("Espace personnel", "sports-espace.html", "espace")]
+SPORTS_NAV = [("Sports", "sports.html", "sports"), ("Espace personnel", "sports-espace.html", "espace")]
 
 def sports_frag(name):
     return open(os.path.join(ROOT, "_generateur", "sports", name + ".html"), encoding="utf-8").read().replace("@@STAR@@", star("ls"))
 
-def subnav(cur, first=False):
+SPACE_NAV = [("Space", "space.html", "space"), ("Constellation", "space-orbite.html", "orbite"), ("Mission", "space-mission.html", "mission")]
+
+def space_frag(name):
+    return open(os.path.join(ROOT, "_generateur", "space", name + ".html"), encoding="utf-8").read().replace("@@STAR@@", star("ls"))
+
+MOB_NAV = [("Mobility", "mobility.html", "mobility"), ("Trajet", "mobility-trajet.html", "trajet"), ("En ville", "mobility-ville.html", "ville")]
+
+def mob_frag(name):
+    return open(os.path.join(ROOT, "_generateur", "mobility", name + ".html"), encoding="utf-8").read().replace("@@STAR@@", star("ls"))
+
+def mob_page(name, title, cur):
+    """Pages développées de la filiale Mobility : planificateur de trajet porte à porte et mobilité en ville."""
+    return head(title, 1, solid=True, css=("space", "mobility")) + topbar(1) + "\n" + subnav(cur, True, MOB_NAV, "Anthropic Mobility") + mob_frag(name) + footer(1, js=("icons", "mobility"))
+
+def space_page(name, title, cur):
+    """Pages développées de la filiale Space : constellation (carte des satellites) et mission (configurateur de lancement)."""
+    return head(title, 1, solid=True, css=("space",)) + topbar(1) + "\n" + subnav(cur, True, SPACE_NAV, "Anthropic Space") + space_frag(name) + footer(1, js=("icons", "space"))
+
+def subnav(cur, first=False, nav=None, label="Anthropic Sports"):
     """Sous-navigation propre à la filiale Sports (le header principal reste celui de l'accueil)."""
-    a = "".join(f'<a href="{h}"{" class=\"here\"" if k == cur else ""}><i>0{i+1}</i>{t}</a>' for i, (t, h, k) in enumerate(SPORTS_NAV))
-    return f'<nav class="subnav{" first" if first else ""}" aria-label="Navigation Sports"><span class="cap">/ Anthropic Sports</span><div>{a}</div></nav>\n'
+    nav = nav or SPORTS_NAV
+    a = "".join(f'<a href="{h}"{" class=\"here\"" if k == cur else ""}><i>0{i+1}</i>{t}</a>' for i, (t, h, k) in enumerate(nav))
+    return f'<nav class="subnav{" first" if first else ""}" aria-label="Navigation {label}"><span class="cap">/ {label}</span><div>{a}</div></nav>\n'
 
 def sports_page(name, title, cur, solid=True):
     """Pages développées de la filiale Sports (football, match, espace personnel) : contenu repris de l'ancienne version, habillage V3."""
@@ -227,7 +270,7 @@ def index():
             ("Utile, honnête, inoffensive.", "Parler franchement et avec bienveillance, dire ce que l'on sait et ce que l'on ignore, ne jamais nuire."),
             ("La mission d'abord.", "La mission guide chaque décision, et chacun des 214 000 collaborateurs en est responsable.")]
     vl = "".join(f'<li tabindex="0"><span class="vn cap">0{i+1}</span><div><h4>{t}</h4><p>{d}</p></div></li>' for i, (t, d) in enumerate(vals))
-    return head("Anthropic · 2051", 0) + topbar(0) + f"""
+    return head("Anthropic · 2051", 0, intro=True) + topbar(0) + f"""
 <section class="hero" data-dark>
   <img src="assets/img/group.jpg" alt="Arche de pierre sur des collines au coucher du soleil">
   <div class="grid-fx" data-cols="8" data-n="3" data-fixed="20,29,37"></div>
@@ -286,18 +329,26 @@ def index():
     <li class="reveal"><b>2038</b><p>Anthropic Build livre son premier quartier conçu de façon procédurale, à Lagos.</p></li>
     <li class="reveal"><b>2041</b><p>Claude Lagos, premier modèle assez sobre pour tourner dans chaque machine du groupe, sans connexion.</p></li>
     <li class="reveal"><b>2044</b><p>Anthropic Space pose le premier module d'habitat sur la Lune.</p></li>
-    <li class="reveal big"><b class="o">2047</b><p><strong>Claude Oracle.</strong> Le premier modèle qui raisonne sur des systèmes entiers, du réseau électrique d'un continent à une ville de dix millions d'habitants. La plus grande révolution technologique depuis Internet, et la première dont chaque raisonnement peut être lu.</p></li>
-    <li class="reveal"><b>2051</b><p>Claude Oracle 6.2. Huit filiales, une seule charte. Toutes les décisions restent entre des mains humaines.</p></li>
+    <li class="reveal"><b>2047</b><p>Claude Oracle. Le premier modèle qui raisonne sur des systèmes entiers, du réseau électrique d'un continent à une ville de dix millions d'habitants. La plus grande révolution technologique depuis Internet, et la première dont chaque raisonnement peut être lu.</p></li>
+    <li class="reveal big"><b class="o">2051</b><p><strong>Claude Oracle 6.2.</strong> Huit filiales, une seule charte. Toutes les décisions restent entre des mains humaines.</p></li>
+    <li class="reveal fc"><b>2061</b><p><span class="fc-t">Prévision</span>Claude Oracle 8, plus de cent millions de foyers alimentés, soignés et logés par le groupe. Une première base habitée sur Mars, gérée avec les équipes d'Anthropic Space. La charte reste la même, et chaque décision importante passe encore par un humain.</p></li>
   </ol>
-  <figure class="tvid"><video poster="{HISTOIRE_POSTER}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"><source src="{HISTOIRE_WEBM}" type="video/webm"><source src="{HISTOIRE_VIDEO}" type="video/mp4"></video></figure>
+  <figure class="tvid"><video poster="{HISTOIRE_POSTER}" data-ap muted loop playsinline preload="none" aria-hidden="true"><source src="{HISTOIRE_WEBM}" type="video/webm"><source src="{HISTOIRE_VIDEO}" type="video/mp4"></video></figure>
 </section>
-""" + footer(0)
+""" + footer(0, intro=True)
 
 ES_IN = """<div class="es-in"><div class="es-in-h cap"><span>/ Mon espace</span><span class="mute"><i></i>Saison 2051–2052</span></div>
   <ul><li><a href="sports-espace.html#adherer"><i class="cap mute">01</i><b>Adhérer à un club</b><em class="cap">→</em><span>Choisissez votre sport et votre région sur la carte de France.</span></a></li>
   <li><a href="sports-espace.html#adherer"><i class="cap mute">02</i><b>Acheter une licence</b><em class="cap">→</em><span>Loisir, compétition ou jeune, suivi Claude Lagos compris.</span></a></li>
   <li><a href="sports-espace.html#licences"><i class="cap mute">03</i><b>Mes licences</b><em class="cap">→</em><span>Vos cartes de licence, toujours sur vous.</span></a></li></ul>
   <a class="es-btn" href="sports-espace.html">Accéder à mon espace →</a></div>"""
+
+import fil
+
+STANZA_SEC = f'''<section class="stzv" data-dark>
+  <video id="stzv" poster="../{STANZA_POSTER}" data-ap muted loop playsinline preload="none" aria-label="Présentation de Stanza"><source src="../{STANZA_VIDEO}" type="video/mp4"></video>
+  <div class="stzv-t"><span class="cap">/ Stanza · présentation</span><button class="stzv-fs cap" type="button" aria-label="Plein écran">Plein écran ↗</button></div>
+</section>'''
 
 def page(i):
     f = F[i]
@@ -313,14 +364,18 @@ def page(i):
     btn = (f'<div class="btns"><a class="btn o" href="../stanza/index.html">Ouvrir Stanza ↗</a></div>' if f["k"] == "build" else "")
     svc = "".join(f'<li><b>{t}</b><span>{d}</span></li>' for t, d in f["svc"])
     is_sp = f["k"] == "sports"
-    return head(f"Anthropic {f['name']} · 2051", 1, solid=bool(light), css=("sports",) if is_sp else ()) + topbar(1, dark=not light) + f"""
+    is_spc = f["k"] == "space"
+    is_mob = f["k"] == "mobility"
+    is_fil = f["k"] in fil.B
+    return head(f"Anthropic {f['name']} · 2051", 1, solid=bool(light), css=("sports",) if is_sp else (("space",) if is_spc else (("space", "mobility") if is_mob else (("space", "mobility", "fil") if is_fil else ())))) + topbar(1, dark=not light) + f"""
 <section class="fhero{' light' if light else ''}"{'' if light else ' data-dark'}>
   <img src="../assets/img/{img}" alt="">
   {grid}
   <div class="mark" data-cx="{f.get('cx', 2.5)}" style="left:13.8%;top:21%;height:clamp(60px,8vw,130px);color:{'var(--orange)' if light else '#fff'}">{logo(sub=f['name'].lower(), h="100%")}</div>
   <div class="foot"><div class="fl"><h1 class="display">{f['h1'][0]}<em>{f['h1'][1]}</em></h1></div><div class="fr"><span class="cap">Filiale {f['n']} · <span class="pw">propulsé par {f['model']}</span></span><span class="scroll-hint cap"><i></i>Défiler</span></div></div>
 </section>
-{subnav('sports') + sports_frag('sports') if is_sp else ''}
+{subnav('sports') + sports_frag('sports') if is_sp else (subnav('space', nav=SPACE_NAV, label='Anthropic Space') + space_frag('hub') if is_spc else (subnav('mobility', nav=MOB_NAV, label='Anthropic Mobility') + mob_frag('hub') if is_mob else (subnav('hub', nav=fil.B[f['k']]['nav'], label='Anthropic ' + f['name']) + fil.hub(f['k'], star('ls')) if is_fil else '')))}
+{STANZA_SEC if f["k"]=="build" else ""}
 <section class="intro">
   <div><span class="cap mute" style="display:block;margin-bottom:28px">/ Anthropic {f['name']}</span><h2 class="display reveal" style="font-size:clamp(30px,3.4vw,54px)">{f['short']}</h2></div>
   <div class="r reveal"><p>{f['lead']}</p>{ES_IN if is_sp else f'<ul class="mini">{svc}</ul>' + cta}</div>
@@ -330,14 +385,23 @@ def page(i):
   <div class="t"><span class="cap" style="color:#888">/ {('Stanza · ' if f['k']=='build' else '')+'Système'} · {f['model']}</span><span class="cap" style="color:#888">passez la souris dans les points</span></div><div></div>
   <div class="b"><h2>{f['h1'][0]}<em>{f['h1'][1]}</em></h2>{btn}</div>
 </section>
-""" + footer(1, js=("sports",) if is_sp else ())
+""" + footer(1, js=("sports",) if is_sp else (("icons", "space") if is_spc else (("icons", "mobility") if is_mob else (("icons", "kit", f["k"]) if is_fil else ()))))
 
 open(os.path.join(ROOT, "index.html"), "w").write(index())
 for i, f in enumerate(F):
     open(os.path.join(ROOT, "filiales", f["k"] + ".html"), "w").write(page(i))
-for name, title, cur in (("football", "Football · Anthropic Sports · 2051", "football"),
-                         ("match", "Paris Saint-Germain – Real Madrid · Anthropic Sports · 2051", "football"),
+for name, title, cur in (("football", "Football · Anthropic Sports · 2051", "sports"),
+                         ("match", "Paris Saint-Germain – Real Madrid · Anthropic Sports · 2051", "sports"),
                          ("espace", "Espace personnel · Anthropic Sports · 2051", "espace")):
     fn = {"football": "football", "match": "football-psg-real-madrid", "espace": "sports-espace"}[name]
     open(os.path.join(ROOT, "filiales", fn + ".html"), "w").write(sports_page(name, title, cur))
-print("ok", len(F), "filiales + 3 pages Sports")
+for name, title, cur, fn in (("orbite", "Constellation · Anthropic Space · 2051", "orbite", "space-orbite"),
+                             ("mission", "Concevoir une mission · Anthropic Space · 2051", "mission", "space-mission")):
+    open(os.path.join(ROOT, "filiales", fn + ".html"), "w").write(space_page(name, title, cur))
+for name, title, cur, fn in (("trajet", "Trajet · Anthropic Mobility · 2051", "trajet", "mobility-trajet"),
+                             ("ville", "En ville · Anthropic Mobility · 2051", "ville", "mobility-ville")):
+    open(os.path.join(ROOT, "filiales", fn + ".html"), "w").write(mob_page(name, title, cur))
+for fn, html_ in fil.pages(globals()).items():
+    open(os.path.join(ROOT, "filiales", fn + ".html"), "w").write(html_)
+open(os.path.join(ROOT, "profil.html"), "w").write(profil_page())
+print("ok", len(F), "filiales + 3 pages Sports + profil")

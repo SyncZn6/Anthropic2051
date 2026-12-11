@@ -1,0 +1,42 @@
+<section class="sm" data-sm>
+  <div class="so-top"><div class="crumbs cap"><a href="space.html">Anthropic Space</a><span class="mute">/</span><span class="mute">Mission</span></div><span class="cap so-on">@@STAR@@Réservations ouvertes · 2051–2052</span></div>
+  <div class="sx-head so-h"><div><span class="cap mute">/ Concevoir une mission</span><h1 class="display">Choisissez où.<em>Oracle prépare le lancement.</em></h1></div>
+    <p>Quatre réglages suffisent. Le lanceur, le coût, la durée et la trajectoire se calculent en direct, puis vous réservez votre créneau.</p></div>
+  <div class="sm-body">
+    <div class="sm-form" data-dark>
+      <div class="sm-step"><h4 class="cap"><i>01</i> Destination</h4>
+        <div class="sm-dest" role="radiogroup" aria-label="Destination">
+          <button type="button" class="on" data-ic-host data-d="leo"><i class="sm-ic" data-ic="leo"></i><b>Orbite basse</b><span>550 km · 9 minutes</span></button>
+          <button type="button" data-ic-host data-d="geo"><i class="sm-ic" data-ic="geo"></i><b>Géostationnaire</b><span>35 786 km · 5 heures</span></button>
+          <button type="button" data-ic-host data-d="lune"><i class="sm-ic" data-ic="lune"></i><b>Lune</b><span>Orbite ou alunissage · 3 jours</span></button>
+          <button type="button" data-ic-host data-d="mars"><i class="sm-ic" data-ic="mars"></i><b>Mars</b><span>Fenêtre tous les 26 mois</span></button>
+        </div></div>
+      <div class="sm-step"><h4 class="cap"><i>02</i> Charge</h4>
+        <div class="sm-kind" role="radiogroup" aria-label="Type de charge"><button type="button" class="on" data-t="sat"><i class="sm-ic" data-ic="sat"></i>Satellite</button><button type="button" data-t="cargo"><i class="sm-ic" data-ic="cargo"></i>Fret</button><button type="button" data-t="crew"><i class="sm-ic" data-ic="crew"></i>Équipage</button></div>
+        <label class="sm-rg"><span class="cap">Masse <em data-out="mass">1 200 kg</em></span><input type="range" min="0" max="100" value="38" data-in="mass"></label>
+        <label class="sm-rg sm-crew" hidden><span class="cap">Passagers <em data-out="crew">4</em></span><input type="range" min="1" max="12" value="4" data-in="crew"></label></div>
+      <div class="sm-step"><h4 class="cap"><i>03</i> Date de départ</h4>
+        <label class="sm-rg"><span class="cap">Mois <em data-out="date">mars 2051</em></span><input type="range" min="0" max="23" value="2" data-in="date"></label>
+        <p class="sm-note cap mute" data-out="window"></p></div>
+    </div>
+    <div class="sm-res" data-dark>
+      <canvas class="sm-cv" aria-label="Trajectoire de la mission"></canvas>
+      <div class="sm-veh"><span class="cap mute">Lanceur recommandé</span><h3 class="display" data-out="veh">ARC-5</h3><span class="cap" data-out="launches"></span></div>
+      <ul class="sm-kpi">
+        <li><span class="cap mute">Coût</span><b data-out="cost">62 M€</b></li>
+        <li><span class="cap mute">Durée du trajet</span><b data-out="dur">9 min</b></li>
+        <li><span class="cap mute">Delta-v</span><b data-out="dv">9,4 km/s</b></li>
+        <li><span class="cap mute">Fiabilité</span><b data-out="rel">99,6 %</b></li>
+      </ul>
+      <ol class="sm-ph cap" data-out="phases"></ol>
+      <p class="sm-or"><span class="cap mute">Note de Claude Oracle 6.2</span><span data-out="note"></span></p>
+      <button type="button" class="sx-btn dk sm-book">Réserver ce lancement<span>→</span></button>
+    </div>
+  </div>
+  <div class="sm-mine" data-mine hidden><h4 class="cap"><i>/</i> Mes missions réservées</h4><ul></ul></div>
+  <div class="sm-modal" hidden role="dialog" aria-modal="true" aria-label="Réservation confirmée"><div class="sm-tk">
+    <span class="cap mute">Réservation confirmée</span><h3 class="display">Créneau<em>verrouillé.</em></h3>
+    <dl class="cap"><div><dt class="mute">Référence</dt><dd data-tk="ref"></dd></div><div><dt class="mute">Mission</dt><dd data-tk="mis"></dd></div><div><dt class="mute">Lanceur</dt><dd data-tk="veh"></dd></div><div><dt class="mute">Départ</dt><dd data-tk="date"></dd></div><div><dt class="mute">Coût</dt><dd data-tk="cost"></dd></div></dl>
+    <div class="sm-tk-b"><button type="button" class="sx-btn dk" data-close>Fermer</button></div>
+  </div></div>
+</section>

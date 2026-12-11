@@ -299,11 +299,12 @@ html.pt-cover::before{content:"";position:fixed;inset:0;background:#fff;z-index:
 @keyframes ptSecours{to{opacity:0;visibility:hidden}}
 .pt{position:fixed;inset:0;z-index:9999;display:grid;pointer-events:none;overflow:hidden}
 /* le flou s'installe en premier (il démarre seul), le blanc le rejoint ensuite ; au retour, le blanc part avant le flou */
-.pt span{--a:0;--aw:0;background:rgba(255,255,255,var(--aw));backdrop-filter:blur(calc(var(--a)*22px));-webkit-backdrop-filter:blur(calc(var(--a)*22px));
-  transition:background-color calc(var(--pt-d,480ms)*.7) cubic-bezier(.45,0,.2,1) var(--r,0ms),
-             backdrop-filter var(--pt-d,480ms) cubic-bezier(.4,0,.2,1) calc(var(--r,0ms) + var(--pt-d,480ms)*.3),
-             -webkit-backdrop-filter var(--pt-d,480ms) cubic-bezier(.4,0,.2,1) calc(var(--r,0ms) + var(--pt-d,480ms)*.3)}
-.pt.on span{--a:1;--aw:1;box-shadow:0 0 0 .5px rgba(255,255,255,.9);transition-delay:calc(var(--d,0ms) + var(--pt-d,480ms)*.3),var(--d,0ms),var(--d,0ms)}
+.pt span{--a:0;--aw:0;background:rgba(255,255,255,var(--aw));box-shadow:0 0 0 .5px rgba(255,255,255,calc(var(--aw)*.9));backdrop-filter:blur(calc(var(--a)*14px));-webkit-backdrop-filter:blur(calc(var(--a)*14px));
+  transition:background-color calc(var(--pt-d,480ms)*.7) cubic-bezier(.45,0,.2,1) calc(var(--r,0ms) + var(--pt-d,480ms)*.3),
+             box-shadow calc(var(--pt-d,480ms)*.7) cubic-bezier(.45,0,.2,1) calc(var(--r,0ms) + var(--pt-d,480ms)*.3),
+             backdrop-filter calc(var(--pt-d,480ms)*.6) cubic-bezier(.3,0,.2,1) var(--r,0ms),
+             -webkit-backdrop-filter calc(var(--pt-d,480ms)*.6) cubic-bezier(.3,0,.2,1) var(--r,0ms)}
+.pt.on span{--a:1;--aw:1;transition-delay:calc(var(--d,0ms) + var(--pt-d,480ms)*.3),calc(var(--d,0ms) + var(--pt-d,480ms)*.3),var(--d,0ms),var(--d,0ms)}
 .pt.now span{transition:none}
 
 /* scroll lisse (Lenis, voir assets/js/smoothscroll.js) */
@@ -402,7 +403,7 @@ html.lenis,html.lenis body{height:auto}
 
 /* curseur rond orange → logo au survol (masque circulaire qui s'ouvre) */
 .has-cur,.has-cur *{cursor:none!important}
-.cur{position:fixed;left:0;top:0;width:0;height:0;z-index:100000;pointer-events:none;opacity:0;transition:opacity .3s}
+.cur{position:fixed;left:0;top:0;width:0;height:0;z-index:100000;pointer-events:none;opacity:0;transition:opacity .3s;will-change:transform;contain:layout style}
 .cur.on{opacity:1}
 .cur-dot{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--orange);
   transition:transform .6s cubic-bezier(.16,1,.3,1),opacity .35s cubic-bezier(.16,1,.3,1)}
@@ -661,3 +662,152 @@ html.lenis,html.lenis body{height:auto}
 
 /* pages de la filiale Sports : le lien de la page en cours est souligné en orange */
 .hnav a.here::after{content:"";display:block;position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--orange);transform:none}
+
+/* v0.18 : vidéo de présentation Stanza (page Build), plein écran */
+.stzv{position:relative;height:100vh;height:100svh;min-height:420px;background:#0B0B0B;overflow:hidden}
+.stzv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.stzv-t{position:absolute;left:var(--pad);right:var(--pad);top:96px;display:flex;justify-content:space-between;align-items:center;z-index:2;color:#fff}
+.stzv-fs{background:rgba(11,11,11,.45);color:#fff;border:1px solid rgba(255,255,255,.4);padding:10px 14px;cursor:pointer;font:inherit;border-radius:0}
+.stzv-fs:hover{background:#FF6D05;border-color:#FF6D05}
+.stzv:fullscreen video{object-fit:contain}
+@media (max-width:700px){.stzv{height:auto;min-height:0;padding-top:84px}.stzv video{position:static;height:auto;aspect-ratio:16/9;object-fit:cover}.stzv-t{position:static;padding:14px var(--pad)}.stzv-fs{font-size:12px;padding:8px 10px}}
+
+/* v0.23 : menu déroulant maison (même esthétique que « Région » de l'espace personnel Sports) */
+.dd-native{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none;overflow:hidden}
+.dd{position:relative;text-transform:none;letter-spacing:0;font-weight:400;min-width:0}
+.dd-b{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;font:inherit;font-size:15px;color:var(--ink,#121212);text-align:left;padding:13px 14px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:0;cursor:pointer;transition:background .3s,border-color .3s}
+.dd-b span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-b:hover,.dd.open .dd-b{background:rgba(255,255,255,.85)}
+.dd-b:focus-visible{outline:0;border-color:rgba(11,11,11,.35)}
+.dd-b.ph span{color:#8C8A86}
+.dd-b i{width:7px;height:7px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .35s cubic-bezier(.16,1,.3,1);flex:none;opacity:.6}
+.dd.open .dd-b i{transform:translateY(2px) rotate(225deg)}
+.dd-l{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;list-style:none;margin:0;padding:6px 0;max-height:340px;overflow:auto;background:rgba(246,244,241,.92);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);border:1px solid rgba(255,255,255,.7);box-shadow:0 18px 40px -18px rgba(11,11,11,.25);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.16,1,.3,1);scrollbar-width:thin;color:var(--ink,#121212)}
+.dd.open .dd-l{opacity:1;transform:none;pointer-events:auto}
+.dd-l li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px 10px 28px;font-size:14px;cursor:pointer;position:relative;border-top:1px solid transparent;transition:background .2s}
+.dd-l li+li{border-top-color:var(--line)}
+.dd-l li em{font-style:normal;font-size:10px;color:#8C8A86;letter-spacing:.08em}
+.dd-l li.hi{background:rgba(255,255,255,.75)}
+.dd-l li[aria-selected="true"]::before{content:"";position:absolute;left:12px;top:50%;width:6px;height:6px;margin-top:-3px;background:var(--orange)}
+/* variante sur fond noir */
+.dd.dk .dd-b{background:rgba(255,255,255,.07);color:#F1EFEC;border-color:transparent}
+.dd.dk .dd-b:hover,.dd.dk.open .dd-b{background:rgba(255,255,255,.12)}
+.dd.dk .dd-l{background:rgba(20,20,20,.96);border-color:rgba(255,255,255,.12);box-shadow:0 18px 40px -18px #000;color:#F1EFEC}
+.dd.dk .dd-l li+li{border-top-color:rgba(255,255,255,.09)}
+.dd.dk .dd-l li.hi{background:rgba(255,255,255,.08)}
+.dd.dk .dd-l li em{color:#86847F}
+
+
+/* v0.25 : ligne de prévision sous 2051 (même gabarit que les autres, avec une étiquette discrète) */
+.time li.fc b{color:rgba(255,255,255,.55)}
+.time li.fc p{color:rgba(255,255,255,.6)}
+.time li .fc-t{display:block;font-size:12px;letter-spacing:.02em;color:var(--orange);margin-bottom:4px}
+
+/* ---------- v0.26 : profil, formule Anthropic Pass (repris de l'autre version, aux couleurs du site) ---------- */
+/* =====================================================================
+   v0.19 : profil dans l'en-tête (à droite de « Claude Oracle 6.2 ») + menu en verre flouté
+   ===================================================================== */
+.hinfo .hprof{align-self:stretch;gap:9px;padding:0 var(--ins) 0 calc(var(--g)*.13);margin-right:calc(var(--ins)*-1);position:relative;transition:background .25s,color .25s}
+.hinfo .hprof:hover,.hinfo .hprof.open{background:var(--hh);color:var(--hhc)}
+.hinfo .hprof.here::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--orange)}
+.hprof .hpl{display:block}
+.hpm{position:fixed;z-index:10002;top:max(calc(var(--g)*.3),42px);right:0;width:310px;max-width:calc(100vw - 20px);
+  --pb:rgba(250,249,247,.64);--pc:#121212;--pl:rgba(18,18,18,.1);--ph:rgba(255,255,255,.62);
+  background:var(--pb);color:var(--pc);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  box-shadow:0 30px 60px -34px rgba(0,0,0,.45);
+  opacity:0;visibility:hidden;transform:translateY(-8px);pointer-events:none;
+  transition:opacity .22s ease,transform .4s cubic-bezier(.16,1,.3,1),visibility 0s linear .4s}
+.hpm[data-tone=dark],.hpm[data-tone=glass]{--pb:rgba(14,14,14,.6);--pc:#fff;--pl:rgba(255,255,255,.12);--ph:rgba(255,255,255,.08)}
+.hpm.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition:opacity .22s ease,transform .4s cubic-bezier(.16,1,.3,1)}
+.hpm-h{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:16px 16px 14px;border-bottom:1px solid var(--pl)}
+.hpm-h .hpm-h b{display:block;font-weight:500;font-size:15px;letter-spacing:-.01em}
+.hpm-h .cap{opacity:.6}
+.hpm a{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:12px 16px;font-size:14px;letter-spacing:-.01em;transition:background .2s}
+.hpm a i{font-style:normal;color:var(--orange);font-size:10.5px;letter-spacing:.06em;font-weight:500}
+.hpm a em{font-style:normal;color:var(--orange);opacity:0;transform:translateX(-6px);transition:opacity .2s,transform .3s cubic-bezier(.16,1,.3,1)}
+.hpm a:hover{background:var(--ph)}
+.hpm a:hover em,.hpm a:focus-visible em{opacity:1;transform:none}
+.hpm-f{display:flex;justify-content:space-between;padding:12px 16px 14px;border-top:1px solid var(--pl);opacity:.6}
+.hpm-f span{display:flex;align-items:center;gap:7px}.hpm-f i{width:6px;height:6px;background:var(--orange)}
+/* apparition : chaque ligne sort d'un léger flou, en cascade (comme les carrés de la grille) */
+.hpm>*{filter:blur(6px);opacity:0;transition:filter .5s cubic-bezier(.16,1,.3,1),opacity .35s ease}
+.hpm.on>*{filter:none;opacity:1}
+.hpm.on>:nth-child(2){transition-delay:.03s}.hpm.on>:nth-child(3){transition-delay:.06s}.hpm.on>:nth-child(4){transition-delay:.09s}.hpm.on>:nth-child(5){transition-delay:.12s}.hpm.on>:nth-child(6){transition-delay:.15s}
+@media (prefers-reduced-motion:reduce){.hpm,.hpm>*{transition:none;filter:none}}
+/* mobile : le bloc de droite reste visible, seul l'avatar du profil y est affiché */
+@media (max-width:900px){
+  .top{grid-template-columns:1fr auto}
+  .hinfo{display:flex}
+  .hinfo>:not(.hprof){display:none}
+  .hinfo .hprof{padding:0 14px}
+  .hpm{top:42px}
+}
+
+/* v0.20 : profil en texte seul ; formule Anthropic Pass appliquée au site (compte.js) */
+.hpm-h{grid-template-columns:1fr}
+.hpm-fam{padding:10px 8px 8px;border-bottom:1px solid var(--pl);display:flex;flex-direction:column}
+.hpm-fam>.cap{padding:0 8px 6px;opacity:.6}
+.hpm-fam button{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center;padding:8px;border:0;background:none;color:inherit;font:inherit;font-size:13.5px;text-align:left;cursor:pointer;transition:background .2s}
+.hpm-fam button i{width:6px;height:6px;background:currentColor;opacity:.3}
+.hpm-fam button.on i{background:var(--orange);opacity:1}
+.hpm-fam button em{font-style:normal;opacity:.55}
+.hpm-fam button:hover{background:var(--ph)}
+/* filiale hors formule : le contenu reste visible mais flouté, une carte en verre explique pourquoi */
+.pass-off{pointer-events:none;user-select:none}
+/* v0.21 : grille de flou (mêmes cases et mêmes traits que la grille du site) posée sur le contenu non accessible */
+.pass-grid{position:absolute;left:0;width:100%;z-index:900;pointer-events:auto;overflow:hidden;--pc:12.5vw;
+  backdrop-filter:blur(26px) saturate(.85);-webkit-backdrop-filter:blur(26px) saturate(.85);background-color:rgba(241,239,236,.42);
+  background-image:linear-gradient(to right,rgba(18,18,18,.13) 1px,transparent 1px),linear-gradient(to bottom,rgba(18,18,18,.13) 1px,transparent 1px);
+  background-size:var(--pc) var(--pc);background-position:-1px -1px}
+.pass-grid::after{content:"";position:absolute;inset:0;mix-blend-mode:overlay;opacity:.32;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.pass-grid i{position:absolute;display:block;background:rgba(255,255,255,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:passSq 4.2s cubic-bezier(.45,0,.35,1) infinite;opacity:0}
+@keyframes passSq{0%,100%{opacity:0}45%,55%{opacity:1}}
+.pass-lock{position:fixed;z-index:10000;left:50%;bottom:calc(var(--pad) + 8px);transform:translateX(-50%);width:min(560px,calc(100vw - 32px));padding:22px 24px 22px;
+  background:rgba(250,249,247,.7);color:#121212;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 30px 70px -30px rgba(0,0,0,.5);
+  display:flex;flex-direction:column;gap:10px;animation:passIn .7s cubic-bezier(.16,1,.3,1)}
+.pass-lock>.cap{display:flex;align-items:center;gap:8px;color:var(--orange)}.pass-lock>.cap i{width:6px;height:6px;background:var(--orange)}
+.pass-lock h3{font-weight:400;font-size:clamp(20px,1.8vw,26px);letter-spacing:-.02em;line-height:1.12}
+.pass-lock p{color:#5a5955;font-size:14px}
+.pass-lock div{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.pass-btn{display:inline-flex;align-items:center;font:inherit;font-size:13.5px;font-weight:500;padding:12px 18px;border:0;background:#121212;color:#fff;cursor:pointer;transition:background .25s,color .25s}
+.pass-btn:hover{background:var(--orange)}
+.pass-btn.ghost{background:rgba(255,255,255,.7);color:#121212}.pass-btn.ghost:hover{background:#fff;color:var(--orange)}
+@keyframes passIn{from{opacity:0;transform:translate(-50%,14px);filter:blur(8px)}to{opacity:1;transform:translateX(-50%);filter:none}}
+/* accueil : chaque carte de filiale dit si elle est incluse */
+.sub .pass-tag{position:absolute;top:18px;right:22px;display:flex;align-items:center;gap:6px;color:var(--mute)}
+.sub .pass-tag::before{content:"";width:6px;height:6px;background:var(--orange)}
+.sub .pass-tag.off::before{background:var(--soft)}
+.sub:has(.pass-tag.off) .ico,.sub:has(.pass-tag.off) p{opacity:.4;filter:blur(1.5px)}
+.chat-foot .pass-q{color:var(--orange)}
+@media (prefers-reduced-motion:reduce){.pass-lock{animation:none}}
+
+/* v0.26 : survol des grilles de flou */
+.pass-grid b.pass-hv{position:absolute;display:block;background:rgba(255,255,255,.62);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);pointer-events:none;animation:passHv 1.6s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes passHv{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+
+/* v0.26 : carte « hors formule » à la charte du site : noir plein, filet fin, boutons carrés */
+.pass-lock{background:#0B0B0B;color:#F1EFEC;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border:1px solid rgba(255,255,255,.16)}
+.pass-lock p{color:rgba(255,255,255,.7)}
+.pass-btn{background:#fff;color:#0B0B0B}.pass-btn:hover{background:var(--orange);color:#fff}
+.pass-btn.ghost{background:none;color:#fff;border:1px solid rgba(255,255,255,.4)}.pass-btn.ghost:hover{background:#fff;color:#0B0B0B}
+.hpm{box-shadow:none;border:1px solid var(--pl)}
+.hpm-h>div{display:flex;flex-direction:column;gap:4px}.hpm-h b,.hpm-h .cap{display:block}
+
+/* ---------- animation d'entrée (accueil) ---------- */
+html.intro-pre::before{content:"";position:fixed;inset:0;background:#fff;z-index:10049;animation:ptSecours 0s 3.5s forwards}
+html.intro-on{overflow:hidden}
+.ix{position:fixed;inset:0;z-index:10050;pointer-events:none;overflow:hidden}
+.ix .ix-t{position:absolute;left:0;top:0;display:grid}
+.ix .ix-t span{--a:1;--aw:1;--bw:0;background:rgba(255,255,255,var(--aw));
+  box-shadow:inset -1px 0 0 rgba(0,0,0,calc(var(--bw)*.05)),inset 0 -1px 0 rgba(0,0,0,calc(var(--bw)*.05));
+  backdrop-filter:blur(calc(var(--a)*14px));-webkit-backdrop-filter:blur(calc(var(--a)*14px))}
+.ix.sw .ix-t span{--bw:1}
+.ix .ix-t.go span{--a:0;--aw:0;--bw:0;
+  transition:background-color calc(760ms*.7) cubic-bezier(.45,0,.2,1) calc(var(--r,0ms) + 760ms*.3),
+             box-shadow calc(760ms*.7) cubic-bezier(.45,0,.2,1) calc(var(--r,0ms) + 760ms*.3),
+             backdrop-filter calc(760ms*.6) cubic-bezier(.3,0,.2,1) var(--r,0ms),
+             -webkit-backdrop-filter calc(760ms*.6) cubic-bezier(.3,0,.2,1) var(--r,0ms)}
+.ix .ix-l{position:absolute;inset:0}
+.ix .ix-l i{position:absolute;display:block;background:rgba(0,0,0,.05)}
+.ix .ix-c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:auto;transition:opacity .6s ease}
+

@@ -89,7 +89,14 @@
 
 /* v0.9.1 : lanceur = simple point flottant (l'astérisque orange qui bat), sans carré, sans flou, sans cadre */
 .chat-fab{right:22px;bottom:22px;width:44px!important;height:44px!important;background:transparent!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:0;color:var(--orange)}
-.chat-fab svg{width:30px;filter:drop-shadow(0 1px 5px rgba(0,0,0,.28))}
+.chat-fab svg{width:30px;filter:none}
 .chat-fab:hover{background:transparent!important;color:var(--orange)}
-.chat-fab:hover svg{animation-duration:.8s}
+.chat-fab:hover svg{animation:none}
 @media (max-width:640px){.chat-fab{right:12px;bottom:12px}}
+
+/* v0.18 : le lanceur reprend l'animation du logo qui respire (même keyframes « morph » que le header et la ligne Oracle) */
+.chat-fab svg{animation:morph 2.8s cubic-bezier(.45,0,.35,1) infinite;transform-origin:50% 50%;will-change:clip-path,transform;overflow:visible}
+.chat-fab:hover svg,.chat-fab:focus-visible svg{animation:none;clip-path:none;transform:none}
+@media (prefers-reduced-motion:reduce){.chat-fab svg{animation:none;clip-path:none}}
+.chat-pulse svg{animation:morph 2.8s cubic-bezier(.45,0,.35,1) infinite;transform-origin:50% 50%;overflow:visible}
+@media (prefers-reduced-motion:reduce){.chat-pulse svg{animation:none;clip-path:none}}

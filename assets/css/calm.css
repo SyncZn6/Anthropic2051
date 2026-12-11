@@ -1,0 +1,148 @@
+/* v0.19 · mise en page « calme » des filiales Space, Mobility, Health, Bank, Energy, Engineering :
+   presque plus de filets. La hiérarchie vient de l'espace, de la taille du texte et de fonds très légers ;
+   il ne reste de traits que les séparations très douces entre les lignes d'une liste (comme la liste des modèles de l'accueil). */
+body{--line:rgba(18,18,18,.075);--tint:rgba(18,18,18,.04);--dline:rgba(255,255,255,.08)}
+
+/* grandes règles noires en tête de section : supprimées */
+.sx-fleet,.mb-co-in,.sm-body,.sm-mine ul,.sm-tk dl,.mp-form,.mp-res,.fp-kpis,.fp-bars,.sx-air-in,.mb-tab,.sx-chk,.sx-specs,.sx-pl ul,.sm-mine,.mb-mine{border-top:0}
+.sx-head{padding-bottom:6px}
+
+/* fiche : caractéristiques sans quadrillage */
+.sx-specs{gap:6px 40px}
+.sx-specs>div,.sx-specs>div:nth-child(2n){padding:12px 0;border:0}
+.sx-pl li,.fp-bars li,.sm-ph li,.sx-chk li{border-bottom:0}
+.sx-pl li,.fp-bars li{padding:7px 0}
+.sx-air-st li,.sx-air-st li:nth-child(2n),.so-ds>div,.so-ds>div:nth-child(2n),.sm-kpi li,.sm-kpi li:nth-child(2n){border:0}
+.fp-kpis>div,.fp-kpis>div+div,.fp-kpis>div:nth-child(2n){border:0;padding-left:0}
+.fp-note{border-bottom:0}
+
+/* liste des compagnies / maisons / producteurs : un trait très doux entre les lignes, plus de colonne de séparation */
+.mb-co-in{border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);align-items:stretch;min-height:var(--co-h,670px);margin:0 calc(-1*var(--ins,22px))}
+.mb-list{border-right:1px solid var(--line);display:flex;flex-direction:column}
+.mb-list>li:not(.mb-hl){flex:1;display:flex}
+.mb-list>li:not(.mb-hl)>button{flex:1;align-items:center;padding-left:var(--ins,22px)}
+.mb-list>li:last-child>button,.mb-list>li:not(.mb-hl):last-of-type>button{border-bottom:0}
+.mb-card{padding:32px var(--ins,22px) 0 44px;display:flex;flex-direction:column}
+.mb-card .sx-specs{margin-top:4px}
+.mb-card .mb-go{margin-top:auto}
+.mb-list>li:not(.mb-hl)>button.on{padding-left:calc(var(--ins,22px) + 18px)}
+
+/* flotte Space : liste numérotée à gauche (sous les silhouettes), fiche à droite */
+.sx-stage{border-right:0}
+.sx-tabs{display:flex;flex-direction:column;border:0;margin-top:26px}
+.sx-tabs button{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:baseline;text-align:left;padding:16px 18px 16px 0;border:0;border-bottom:1px solid var(--line);color:#121212;text-transform:none;letter-spacing:0}
+.sx-tabs button i{font-style:normal;color:var(--orange);font-size:11px;letter-spacing:.06em}
+.sx-tabs button b{font-weight:400;font-size:clamp(20px,1.8vw,28px);letter-spacing:-.02em}
+.sx-tabs button span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8C8A86}
+.sx-tabs button:first-child{border-left:0}
+.sx-tabs button.on{background:#121212;color:#fff;padding-left:18px;border-bottom-color:#121212}
+.sx-tabs button.on span{color:#b5b2ad}
+.sx-sheet{padding-left:44px}
+.sx-sheet .sx-name{margin-top:0}
+
+/* sélecteurs, segments, tuiles de choix : fonds teintés au lieu de cadres */
+.sx-btn{border-color:transparent}
+.sm-dest,.sm-kind,.mp-cl,.mp-pax,.mp-sort,.fp-play{border:0;background:var(--tint)}
+.sm-dest button,.sm-dest button:nth-child(-n+2),.sm-dest button:nth-child(2n+1),.sm-kind button,.mp-cl button,.mp-pax button,.mp-pax b,.mp-sort button,.fp-play button{border:0;margin-left:0}
+.sm-dest{gap:2px}.sm-dest button{background:rgba(255,255,255,.5)}
+.sm-kind button.on,.mp-cl button.on,.mp-sort button.on,.fp-play button.on{background:#121212;color:#fff}
+.mp-sw,.mc-reset,.sm-mine button,.mp-res .dp button{border:0;background:var(--tint)}
+.mp-res .dp button.on{background:#121212;color:#fff}
+.mp-f select,.mp-f input:not([type=range]){border:0;background:var(--tint);padding:8px 12px}
+.mp-form{border-bottom:0}
+.sm-step{border-bottom:0}
+.sm-mine{border-top:0}
+.sm-mine li,.mp-res li{border-bottom:1px solid var(--line)}
+.sm-tk dl>div{border-bottom:1px solid var(--line)}
+.fp-term{border:0;background:var(--tint)}
+.fp-note{border:0}
+
+/* sections noires : filets presque invisibles */
+.mb-th,.mb-rows li,.sx-air-in,.sx-route,.sm-cv,.sm-veh,.sm-kpi,.sm-kpi li,.sm-ph,.sm-ph li,.sm-or,.sx-pad,.sx-air+.sx-pad{border-color:var(--dline)}
+.mb-th{border-bottom-color:var(--dline)}
+.so-layers,.so-info,.so-sp{border-color:var(--dline)}
+.so-layers button,.so-sp button{border-color:var(--dline)}
+@media (max-width:900px){
+  .mb-card,.sx-sheet{padding-left:0}
+  .sx-tabs button{grid-template-columns:34px 1fr auto}
+  .sx-cell,.sx-cell:first-child{padding:20px}
+}
+
+@media (max-width:900px){
+  .mb-co-in{min-height:0;border:0}
+  .mb-list{flex-direction:row;border-right:0}
+  .mb-list>li:not(.mb-hl){flex:none;display:block}
+  .mb-list>li:not(.mb-hl)>button,.mb-list>li:not(.mb-hl)>button.on{flex:none;padding:14px 16px;border-bottom:0}
+  .mb-card{padding:22px 0 0}
+  .mb-card .mb-go{margin-top:8px;width:100%}
+}
+
+/* tous les filets ont la finesse (et la teinte) des filets verticaux ; ceux du haut vont jusqu'aux bords de la page */
+.sx-grid{border-top:1px solid var(--line);margin-left:calc(-1*var(--ins,22px));margin-right:calc(-1*var(--ins,22px))}
+.sx-cell:first-child{padding-left:var(--ins,22px)}
+.sx-cell:last-child{padding-right:var(--ins,22px)}
+.sx-fleet{border-top:1px solid var(--line);margin-left:calc(-1*var(--ins,22px));margin-right:calc(-1*var(--ins,22px));padding-left:var(--ins,22px);padding-right:var(--ins,22px)}
+.so-stats{border-top-color:var(--line)}
+@media (max-width:900px){
+  .mb-co-in{margin:0;border-top:0;border-bottom:0}
+  .sx-grid{margin-left:0;margin-right:0}.sx-cell:first-child{padding-left:0}.sx-cell:last-child{padding-right:0}
+  .sx-fleet{margin:0;padding:0}
+}
+
+/* pages d'outils : un seul bloc noir, sur une même ligne (formulaire, résultats et visualisation côte à côte, même couleur) */
+.mp-form,.mp-body,.sm-body{background:#0B0B0B;color:#F1EFEC;border:0}
+.mp-form,.mp-list,.sm-form,.so-stats{--line:rgba(255,255,255,.1);--tint:rgba(255,255,255,.07);color-scheme:dark}
+.mp-form .mute,.mp-list .mute,.sm-form .mute,.so-stats .mute{color:#86847F}
+.mp-form{padding:26px var(--ins,22px) 30px;gap:20px;align-items:flex-end}
+.mp-form>.mp-f,.mp-form>.mp-f:first-child{padding:0;margin:0;flex:1 1 150px}
+.mp-form>.mp-f:has(.mp-cl){flex:0 0 auto}
+.mp-f select,.mp-f input:not([type=range]),.mp-f>b,.mp-pax,.mp-cl,.mp-sw{height:52px;min-height:52px;box-sizing:border-box}
+.mp-f select,.mp-f input:not([type=range]){background:var(--tint);color:#F1EFEC;padding:0 14px;border:0}
+.mp-f select option{color:#121212}
+.mp-f>b{display:flex;align-items:center;padding:0 14px;background:var(--tint);color:#F1EFEC}
+.mp-f output{color:#F1EFEC}
+.mp-f input[type=range]{height:36px;min-height:36px;background:linear-gradient(#F1EFEC,#F1EFEC) 0 50%/var(--p,50%) 1px no-repeat,linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.2)) 0 50%/100% 1px no-repeat}
+.mp-sw{width:52px;align-self:flex-end;background:var(--tint);color:#F1EFEC}
+.mp-sw:hover,.mp-pax button:hover,.mc-reset:hover{background:#F1EFEC;color:#121212}
+.mp-pax,.mp-cl,.mp-sort,.fp-play,.sm-kind,.sm-dest{background:var(--tint)}
+.mp-pax{align-items:stretch}.mp-pax button{width:52px;height:100%;color:#F1EFEC}.mp-pax b{line-height:52px;color:#F1EFEC}
+.mp-cl{align-items:stretch}.mp-cl button{padding:0 18px;color:#F1EFEC}
+.mp-cl button:hover,.mp-sort button:hover,.fp-play button:hover,.sm-kind button:hover,.mp-res .dp button:hover{background:rgba(255,255,255,.12)}
+.mp-cl button.on,.mp-sort button.on,.fp-play button.on,.sm-kind button.on,.mp-res .dp button.on,.sm-dest button.on{background:#F1EFEC;color:#121212}
+.mp-sort{background:none;gap:8px;padding:22px 0 18px}.mp-sort button{background:var(--tint);color:#F1EFEC}.mp-sort>span{color:#86847F}
+.mc-reset{background:var(--tint);color:#F1EFEC}
+.mp-sum{color:#86847F}
+.mp-list{padding-top:6px;padding-bottom:48px}
+.mp-res li{border-bottom:1px solid var(--line)}
+.mp-res li:hover{background:rgba(255,255,255,.05)}
+.mp-res .co .mp-ic,.mp-ic{color:#F1EFEC}
+.mp-res .dp button{background:var(--tint);color:#F1EFEC}
+.mp-body .sx-btn,.mp-form .sx-btn,.sm-form .sx-btn{background:#F1EFEC;color:#121212;border-color:#F1EFEC}
+.mp-body .sx-btn:hover{background:var(--orange);border-color:var(--orange);color:#fff}
+.fp-kpis,.fp-bars{border-top:0}
+.fp-kpis>div,.fp-kpis>div+div,.fp-kpis>div:nth-child(2n){border:0}
+.fp-kpis b small{color:#86847F}
+.fp-bars .b{background:rgba(255,255,255,.12)}.fp-bars .b i{background:#F1EFEC}
+.fp-note{color:#b5b2ad}.fp-note b{color:#F1EFEC}
+.fp-term{background:var(--tint);color:#F1EFEC}
+.mp-body .sm-mine,.mp-body .sx-pl li{color:#F1EFEC}
+/* Space · mission : réglages à gauche, fiche à droite, tout en noir */
+.sm-body{grid-template-columns:minmax(320px,.9fr) 1.2fr}
+.sm-form{padding:0 var(--ins,22px) 60px}
+.sm-step{border-bottom:1px solid var(--line)}
+.sm-step h4{color:#F1EFEC}
+.sm-dest{gap:2px}.sm-dest button{background:rgba(255,255,255,.06);color:#F1EFEC}.sm-dest button:hover{background:rgba(255,255,255,.12)}
+.sm-dest button span{color:#86847F}.sm-dest button.on span{color:#555}
+.sm-kind button{color:#F1EFEC}
+.sm-rg input{background:rgba(255,255,255,.35)}
+.sm-rg>span{color:#b5b2ad}.sm-note{color:#86847F}
+.sm-res{border-left:1px solid var(--line)}
+/* constellation : bande de chiffres en noir, dans la continuité de la carte */
+.so-stats{background:#0B0B0B;color:#F1EFEC;padding-top:6px}
+.so-stats small{color:#b5b2ad}.so-stats b i{color:#86847F}
+.so-stats>div{border-color:var(--line)}
+@media (max-width:900px){.sm-body{grid-template-columns:1fr}.sm-res{border-left:0}.mp-form{gap:16px}}
+/* menus déroulants : même hauteur que les autres champs, liste qui déborde du bloc */
+.mp-form{overflow:visible!important}
+.mp-f .dd-b{height:52px;box-sizing:border-box;padding:0 14px}
+.mp-f .dd{width:100%}
